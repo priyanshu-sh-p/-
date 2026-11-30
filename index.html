@@ -68,6 +68,7 @@ svg.ic { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-wid
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 25;
+  overflow: hidden;
   transition: width 0.25s ease, transform 0.25s ease;
 }
 .light .sidebar { background: rgba(255, 255, 255, 0.92); }
@@ -85,7 +86,8 @@ svg.ic { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-wid
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 2px 8px 22px;
+  padding: 2px 8px 18px;
+  flex-shrink: 0;
 }
 .brand-left { display: flex; align-items: center; gap: 11px; }
 .logo-mark {
@@ -99,7 +101,21 @@ svg.ic { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-wid
 .brand small { display: block; color: var(--muted); font-size: 9.5px; letter-spacing: 0.9px; margin-top: 3px; text-transform: uppercase; }
 
 .navlabel { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 1.5px; padding: 14px 12px 6px; opacity: 0.75; }
-.nav { display: grid; gap: 3px; }
+.nav {
+  display: grid;
+  gap: 3px;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.32) transparent;
+}
+.nav::-webkit-scrollbar { width: 6px; }
+.nav::-webkit-scrollbar-track { background: transparent; border-radius: 999px; }
+.nav::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.32); border-radius: 999px; }
+.nav::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
 .nav button {
   border: 0; background: transparent; color: var(--muted);
   text-align: left; padding: 10px 12px; border-radius: 10px;
@@ -115,12 +131,13 @@ svg.ic { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-wid
 }
 .nav button.active svg.ic { color: var(--accent); }
 
-.sidebottom { margin-top: auto; padding: 14px 12px 10px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.sidebottom { margin-top: auto; padding: 12px 12px 8px; color: var(--muted); font-size: 11px; line-height: 1.5; flex-shrink: 0; }
+.made-by { margin-top: 6px; font-weight: 600; color: var(--text); font-size: 11.5px; }
 .db-badge {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
   background: rgba(52, 211, 153, 0.1); color: var(--good); border: 1px solid rgba(52, 211, 153, 0.24);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .db-badge.offline { background: rgba(251, 191, 36, 0.1); color: var(--warn); border-color: rgba(251, 191, 36, 0.25); }
 .db-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
@@ -128,7 +145,7 @@ svg.ic { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-wid
 .profile-mini {
   display: flex; align-items: center; gap: 10px;
   padding: 12px 8px 2px; border-top: 1px solid var(--line);
-  cursor: pointer; border-radius: 10px; transition: background 0.18s;
+  cursor: pointer; border-radius: 10px; transition: background 0.18s; flex-shrink: 0;
 }
 .profile-mini:hover { background: rgba(var(--accent-rgb), 0.08); }
 .avatar {
@@ -206,6 +223,12 @@ textarea { resize: vertical; min-height: 92px; }
   box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.32);
 }
 .btn.primary:hover { filter: brightness(1.06); }
+.btn.good {
+  background: rgba(52, 211, 153, 0.16);
+  border-color: var(--good);
+  color: var(--good);
+  font-weight: 600;
+}
 .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 7px 10px; }
 .btn.ghost:hover { color: var(--text); background: rgba(var(--accent-rgb), 0.08); transform: none; }
 .btn.danger { color: var(--danger); border-color: rgba(251, 113, 133, 0.3); }
@@ -297,6 +320,63 @@ h3 { font: 700 14px 'Manrope', sans-serif; margin: 0 0 6px; }
 .formgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .formgrid .full { grid-column: 1 / -1; }
 .fieldlabel { font-size: 11.5px; color: var(--muted); font-weight: 500; display: block; margin: 0 0 6px; }
+
+/* Referral Box */
+.referral-preview {
+  background: var(--bg-elevated);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 18px;
+  font: 13.5px/1.65 'DM Sans', sans-serif;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text);
+  max-height: 460px;
+  overflow-y: auto;
+}
+.referral-link-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin-top: 10px;
+}
+.referral-link-box code {
+  font: 600 12px 'JetBrains Mono', monospace;
+  color: var(--cyan);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+/* About Developer */
+.dev-prose p { margin: 0 0 14px; color: var(--text); line-height: 1.7; font-size: 14px; }
+.dev-prose p:last-child { margin-bottom: 0; }
+.dev-motto {
+  padding: 14px 16px;
+  border-left: 3px solid var(--accent);
+  background: rgba(var(--accent-rgb), 0.08);
+  border-radius: 0 12px 12px 0;
+  font: 700 14px 'Manrope', sans-serif;
+  color: var(--text);
+  margin: 14px 0;
+}
+.dev-contact-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-elevated);
+  margin-top: 10px;
+}
 
 /* Modal */
 .modalback {
@@ -472,12 +552,15 @@ h3 { font: 700 14px 'Manrope', sans-serif; margin: 0 0 6px; }
       <div class="navlabel">INSIGHTS & TOOLS</div>
       <button data-page="utilities"><svg class="ic" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span class="lbl">Utilities</span></button>
       <button data-page="analytics"><svg class="ic" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span class="lbl">Analytics</span></button>
+      <button data-page="referral"><svg class="ic" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span class="lbl">Refer to Friends</span></button>
       <button data-page="settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl">Settings</span></button>
+      <button data-page="developer"><svg class="ic" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span class="lbl">About Developer</span></button>
     </nav>
 
     <div class="sidebottom">
       <div class="db-badge" id="dbStatusBadge"><span class="db-dot"></span><span id="dbStatusText">Web DB Ready</span></div>
       <div>One Space. Every Task.<br>A Better Day.</div>
+      <div class="made-by">Made by Priyanshu Sharma</div>
     </div>
 
     <div class="profile-mini" onclick="openAccountModal()" title="Manual Sign-In & Sync">
@@ -805,6 +888,136 @@ h3 { font: 700 14px 'Manrope', sans-serif; margin: 0 0 6px; }
       </div>
     </section>
 
+    <!-- REFER TO FRIENDS -->
+    <section class="section" id="referral">
+      <div class="pagehead">
+        <div>
+          <div class="eyebrow">SHARE DAYFLOW</div>
+          <h1>Refer to Friends</h1>
+          <div class="sub">Copy the invite message below and share DAYFLOW with your friends.</div>
+        </div>
+        <div class="row" style="gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn primary" id="copyReferralTopBtn" onclick="copyReferralMessage()">
+            <svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span id="copyReferralTopLabel">Copy Referral Message</span>
+          </button>
+          <button type="button" class="btn" onclick="shareReferralWhatsApp()">Share on WhatsApp</button>
+        </div>
+      </div>
+
+      <div class="grid dashboard-grid">
+        <div class="card">
+          <div class="row" style="margin-bottom:12px">
+            <h2 style="margin:0">Ready-to-Share Referral Message</h2>
+            <span class="pill" id="referralCopiedBadge">READY TO COPY</span>
+          </div>
+          <div class="referral-preview" id="referralMessageBox">🚀 **MEET DAYFLOW — YOUR PERSONAL LIFE MANAGEMENT SYSTEM!**
+
+What if one app could help you manage your entire day? 👀
+
+Introducing **DAYFLOW** — a modern, all-in-one platform designed to help you stay organized, productive and in control of your life.
+
+🔥 **WHAT CAN YOU DO WITH DAYFLOW?**
+
+📋 **TASK MANAGEMENT**
+- Organize daily tasks and to-do lists
+- Set priorities and deadlines
+- Track completed and pending work
+
+📅 **SMART SCHEDULING**
+- Plan your day with a personal calendar
+- Organize your timetable and events
+- Never lose track of important activities
+
+💰 **PERSONAL FINANCE**
+- Track your income and expenses
+- Manage your daily spending
+- Monitor your balance and savings
+- Understand where your money goes
+
+🎯 **HABIT TRACKER**
+- Build positive daily habits
+- Maintain streaks
+- Track your personal progress
+
+⏱️ **POMODORO & PRODUCTIVITY**
+- Focus sessions and study timers
+- Improve concentration
+- Make every minute count
+
+📚 **NOTES & PERSONAL ORGANIZATION**
+- Keep important notes in one place
+- Organize your ideas and plans
+
+📊 **PERSONAL ANALYTICS**
+- Monitor your productivity
+- Review your daily progress
+- Stay motivated towards your goals
+
+✨ **WHY DAYFLOW?**
+One platform. Multiple tools. A more organized life.
+
+🌐 **TRY DAYFLOW NOW:**
+https://priyanshu-sh-p.github.io/-/?ref=PRIYANSHU
+
+👥 Share it with your friends and let them experience it too!
+
+**DAYFLOW**
+*One Space. Every Task. A Better Day.*
+
+💜 Built with passion by Priyanshu Sharma.</div>
+
+          <div class="row" style="justify-content:flex-start;gap:10px;margin-top:16px;flex-wrap:wrap">
+            <button type="button" class="btn primary" id="copyReferralBtn" onclick="copyReferralMessage()">
+              <svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span id="copyReferralBtnLabel">Copy Message</span>
+            </button>
+            <button type="button" class="btn" onclick="shareReferralNative()">
+              <svg class="ic" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+              Share via Apps
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Direct Referral Link</h2>
+          <p class="muted" style="font-size:12.5px">Copy just the direct referral link or use the one-click message copy button on the left to send the complete DAYFLOW overview.</p>
+
+          <div class="referral-link-box">
+            <code id="referralDirectUrl">https://priyanshu-sh-p.github.io/-/?ref=PRIYANSHU</code>
+            <button type="button" class="btn" style="padding:6px 10px;font-size:12px" onclick="copyReferralLinkOnly()">Copy Link</button>
+          </div>
+
+          <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+
+          <h3>How to Refer</h3>
+          <div class="list">
+            <div class="item">
+              <span class="pill">1</span>
+              <div class="itemmain">
+                <strong>Click "Copy Message"</strong>
+                <small>Copies the full formatted DAYFLOW invitation to your clipboard.</small>
+              </div>
+            </div>
+            <div class="item">
+              <span class="pill">2</span>
+              <div class="itemmain">
+                <strong>Paste & Send</strong>
+                <small>Share in WhatsApp, Telegram, Discord, Instagram, or study groups.</small>
+              </div>
+            </div>
+            <div class="item">
+              <span class="pill">3</span>
+              <div class="itemmain">
+                <strong>Organize Together</strong>
+                <small>Help your friends track tasks, habits, study blocks, and finances.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- SETTINGS, MANUAL SIGN-IN & WEB DATABASE -->
     <section class="section" id="settings">
       <div class="pagehead">
@@ -904,6 +1117,42 @@ Fallback:   localStorage ("dayflow_account_*")</div>
         </div>
       </div>
     </section>
+
+    <!-- ABOUT DEVELOPER -->
+    <section class="section" id="developer">
+      <div class="pagehead">
+        <div>
+          <div class="eyebrow">CREATOR & VISION</div>
+          <h1>About Developer</h1>
+          <div class="sub">Made by Priyanshu Sharma</div>
+        </div>
+      </div>
+
+      <div class="grid dashboard-grid">
+        <div class="card dev-prose">
+          <h2>About Me – Priyanshu Sharma</h2>
+          <p>Hello! I'm Priyanshu Sharma, a student, aspiring entrepreneur, technology enthusiast, and passionate creator who loves turning ideas into reality.</p>
+          <p>I'm deeply interested in technology, web development, innovation, and learning new things. I enjoy building websites, experimenting with modern technologies, and developing digital projects that can make people's lives easier.</p>
+          <p>I believe that age should never limit ambition. I'm constantly exploring new ideas, improving my skills, and challenging myself to create something meaningful. From developing educational platforms like day flow to experimenting with creative digital projects, I enjoy every part of the journey from imagining an idea to bringing it to life.</p>
+          <p>Beyond technology, I'm passionate about mathematics, science, problem-solving, creativity, and continuous learning. I believe that every project, whether successful or unsuccessful, teaches something valuable.</p>
+        </div>
+
+        <div class="card dev-prose">
+          <h2>My Vision</h2>
+          <p>My goal is to become an innovative creator and entrepreneur who builds useful products, solves real-world problems, and inspires others to think beyond limitations.</p>
+          <div class="dev-motto">Dream big. Learn continuously. Build fearlessly.</div>
+          <p>I'm not just learning about the future; I'm preparing to build it.</p>
+
+          <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+
+          <h3>Get in touch</h3>
+          <div class="dev-contact-box">
+            <a href="mailto:team.owl.study@gmail.com" style="color:var(--cyan);font:600 13.5px 'JetBrains Mono',monospace;text-decoration:none">team.owl.study@gmail.com</a>
+            <button type="button" class="btn" onclick="copyDevEmail()">Copy Email</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -935,6 +1184,152 @@ Fallback:   localStorage ("dayflow_account_*")</div>
 const $ = id => document.getElementById(id);
 const today = () => new Date().toISOString().slice(0, 10);
 const uid = () => Math.random().toString(36).slice(2, 10);
+
+const REFERRAL_MESSAGE = `🚀 **MEET DAYFLOW — YOUR PERSONAL LIFE MANAGEMENT SYSTEM!**
+
+What if one app could help you manage your entire day? 👀
+
+Introducing **DAYFLOW** — a modern, all-in-one platform designed to help you stay organized, productive and in control of your life.
+
+🔥 **WHAT CAN YOU DO WITH DAYFLOW?**
+
+📋 **TASK MANAGEMENT**
+- Organize daily tasks and to-do lists
+- Set priorities and deadlines
+- Track completed and pending work
+
+📅 **SMART SCHEDULING**
+- Plan your day with a personal calendar
+- Organize your timetable and events
+- Never lose track of important activities
+
+💰 **PERSONAL FINANCE**
+- Track your income and expenses
+- Manage your daily spending
+- Monitor your balance and savings
+- Understand where your money goes
+
+🎯 **HABIT TRACKER**
+- Build positive daily habits
+- Maintain streaks
+- Track your personal progress
+
+⏱️ **POMODORO & PRODUCTIVITY**
+- Focus sessions and study timers
+- Improve concentration
+- Make every minute count
+
+📚 **NOTES & PERSONAL ORGANIZATION**
+- Keep important notes in one place
+- Organize your ideas and plans
+
+📊 **PERSONAL ANALYTICS**
+- Monitor your productivity
+- Review your daily progress
+- Stay motivated towards your goals
+
+✨ **WHY DAYFLOW?**
+One platform. Multiple tools. A more organized life.
+
+🌐 **TRY DAYFLOW NOW:**
+https://priyanshu-sh-p.github.io/-/?ref=PRIYANSHU
+
+👥 Share it with your friends and let them experience it too!
+
+**DAYFLOW**
+*One Space. Every Task. A Better Day.*
+
+💜 Built with passion by Priyanshu Sharma.`;
+
+function copyTextFallback(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+async function copyReferralMessage() {
+  let copied = false;
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(REFERRAL_MESSAGE);
+      copied = true;
+    } catch {}
+  }
+  if (!copied) copied = copyTextFallback(REFERRAL_MESSAGE);
+
+  if (copied) {
+    toast('Referral message copied! Ready to paste and share.');
+    const badge = $('referralCopiedBadge');
+    const lbl1 = $('copyReferralBtnLabel');
+    const lbl2 = $('copyReferralTopLabel');
+    const btn1 = $('copyReferralBtn');
+    if (badge) { badge.textContent = 'COPIED TO CLIPBOARD'; badge.classList.add('low'); }
+    if (lbl1) lbl1.textContent = 'Copied!';
+    if (lbl2) lbl2.textContent = 'Copied!';
+    if (btn1) btn1.classList.add('good');
+    clearTimeout(window._refCopyTimer);
+    window._refCopyTimer = setTimeout(() => {
+      if (badge) { badge.textContent = 'READY TO COPY'; badge.classList.remove('low'); }
+      if (lbl1) lbl1.textContent = 'Copy Message';
+      if (lbl2) lbl2.textContent = 'Copy Referral Message';
+      if (btn1) btn1.classList.remove('good');
+    }, 2600);
+  } else {
+    toast('Unable to access clipboard automatically — select and copy the text box.');
+  }
+}
+
+async function copyReferralLinkOnly() {
+  const url = 'https://priyanshu-sh-p.github.io/-/?ref=PRIYANSHU';
+  let copied = false;
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(url);
+      copied = true;
+    } catch {}
+  }
+  if (!copied) copied = copyTextFallback(url);
+  if (copied) toast('Referral link copied!');
+}
+
+async function copyDevEmail() {
+  const email = 'team.owl.study@gmail.com';
+  let copied = false;
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(email);
+      copied = true;
+    } catch {}
+  }
+  if (!copied) copied = copyTextFallback(email);
+  if (copied) toast('Email copied: ' + email);
+}
+
+function shareReferralWhatsApp() {
+  const encoded = encodeURIComponent(REFERRAL_MESSAGE);
+  window.open('https://wa.me/?text=' + encoded, '_blank', 'noopener');
+}
+
+async function shareReferralNative() {
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: 'DAYFLOW — Your Personal Life Management System',
+        text: REFERRAL_MESSAGE
+      });
+      return;
+    } catch {}
+  }
+  copyReferralMessage();
+}
 
 const SEED_DATA = {
   auth: {
@@ -1289,7 +1684,7 @@ function save() {
 function showPage(id) {
   document.querySelectorAll('.section').forEach(x => x.classList.toggle('active', x.id === id));
   document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('active', x.dataset.page === id));
-  const titles = { dashboard: 'Dashboard', tasks: 'My Tasks', calendar: 'Calendar', notes: 'Notes', study: 'Study Planner', finance: 'Finance', habits: 'Habits', focus: 'Focus Mode', utilities: 'Utilities', analytics: 'Analytics', settings: 'Settings & Sync' };
+  const titles = { dashboard: 'Dashboard', tasks: 'My Tasks', calendar: 'Calendar', notes: 'Notes', study: 'Study Planner', finance: 'Finance', habits: 'Habits', focus: 'Focus Mode', utilities: 'Utilities', analytics: 'Analytics', referral: 'Refer to Friends', settings: 'Settings & Sync', developer: 'About Developer' };
   $('crumb').textContent = titles[id] || id;
   $('sidebar').classList.remove('open');
   if (id === 'calendar') renderCalendar();
@@ -1952,7 +2347,9 @@ $('globalSearch').addEventListener('keydown', e => {
       ['notes', data.notes.some(x => (x.title + ' ' + x.body).toLowerCase().includes(q))],
       ['calendar', data.events.some(x => x.title.toLowerCase().includes(q))],
       ['habits', data.habits.some(x => x.title.toLowerCase().includes(q))],
-      ['finance', data.transactions.some(x => x.title.toLowerCase().includes(q))]
+      ['finance', data.transactions.some(x => x.title.toLowerCase().includes(q))],
+      ['referral', q.includes('refer') || q.includes('friend') || q.includes('share')],
+      ['developer', q.includes('developer') || q.includes('priyanshu') || q.includes('about')]
     ];
     const page = hits.find(x => x[1])?.[0] || 'tasks';
     showPage(page);
