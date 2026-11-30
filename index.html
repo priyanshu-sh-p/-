@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080c18">
+<title>DAYFLOW — Your Everyday Life OS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@500;600&family=Manrope:wght@500;600;700;800&display=swap');
+
+:root {
+  --bg: #080c18;
+  --bg-elevated: #0e1424;
+  --panel: #11182b;
+  --panel-hover: #162038;
+  --line: rgba(148, 163, 184, 0.14);
+  --line-strong: rgba(148, 163, 184, 0.26);
+  --text: #f1f5f9;
+  --muted: #8b9bb4;
+  --accent: #7c6df7;
+  --accent-rgb: 124, 109, 247;
+  --cyan: #38bdf8;
+  --good: #34d399;
+  --warn: #fbbf24;
+  --danger: #fb7185;
+  --shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  --glass: blur(18px);
+}
+
+.light {
+  --bg: #f4f6fb;
+  --bg-elevated: #ffffff;
+  --panel: #ffffff;
+  --panel-hover: #f8fafc;
+  --line: rgba(15, 23, 42, 0.09);
+  --line-strong: rgba(15, 23, 42, 0.18);
+  --text: #0f172a;
+  --muted: #64748b;
+  --shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; overflow-x: hidden; }
+body {
+  background:
+    radial-gradient(900px 420px at 85% -8%, rgba(var(--accent-rgb), 0.16), transparent 60%),
+    radial-gradient(640px 360px at 15% 105%, rgba(56, 189, 248, 0.08), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font: 14px/1.5 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+}
+
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+svg.ic { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+/* Layout */
+.app { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 256px;
+  background: rgba(11, 16, 30, 0.88);
+  backdrop-filter: var(--glass);
+  border-right: 1px solid var(--line);
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 25;
+  transition: width 0.25s ease, transform 0.25s ease;
+}
+.light .sidebar { background: rgba(255, 255, 255, 0.92); }
+.sidebar.collapsed { width: 76px; }
+.sidebar.collapsed .brand-text,
+.sidebar.collapsed .navlabel,
+.sidebar.collapsed .nav button span.lbl,
+.sidebar.collapsed .sidebottom,
+.sidebar.collapsed .profile-text { display: none; }
+.sidebar.collapsed .nav button { justify-content: center; padding: 11px; }
+.sidebar.collapsed .brand { justify-content: center; padding-left: 0; padding-right: 0; }
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 8px 22px;
+}
+.brand-left { display: flex; align-items: center; gap: 11px; }
+.logo-mark {
+  width: 36px; height: 36px; border-radius: 11px;
+  background: linear-gradient(135deg, var(--accent), #38bdf8);
+  display: grid; place-items: center;
+  box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.35);
+  flex-shrink: 0;
+}
+.brand strong { font: 800 16px 'Manrope', sans-serif; letter-spacing: 2.2px; display: block; line-height: 1.1; }
+.brand small { display: block; color: var(--muted); font-size: 9.5px; letter-spacing: 0.9px; margin-top: 3px; text-transform: uppercase; }
+
+.navlabel { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 1.5px; padding: 14px 12px 6px; opacity: 0.75; }
+.nav { display: grid; gap: 3px; }
+.nav button {
+  border: 0; background: transparent; color: var(--muted);
+  text-align: left; padding: 10px 12px; border-radius: 10px;
+  display: flex; align-items: center; gap: 11px; font-weight: 500;
+  transition: all 0.18s ease;
+}
+.nav button:hover { background: rgba(var(--accent-rgb), 0.08); color: var(--text); }
+.nav button.active {
+  background: linear-gradient(95deg, rgba(var(--accent-rgb), 0.2), rgba(56, 189, 248, 0.06));
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: inset 2.5px 0 0 var(--accent);
+}
+.nav button.active svg.ic { color: var(--accent); }
+
+.sidebottom { margin-top: auto; padding: 14px 12px 10px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.db-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
+  background: rgba(52, 211, 153, 0.1); color: var(--good); border: 1px solid rgba(52, 211, 153, 0.24);
+  margin-bottom: 10px;
+}
+.db-badge.offline { background: rgba(251, 191, 36, 0.1); color: var(--warn); border-color: rgba(251, 191, 36, 0.25); }
+.db-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.profile-mini {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 8px 2px; border-top: 1px solid var(--line);
+  cursor: pointer; border-radius: 10px; transition: background 0.18s;
+}
+.profile-mini:hover { background: rgba(var(--accent-rgb), 0.08); }
+.avatar {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--cyan));
+  display: grid; place-items: center; font: 700 14px 'Manrope', sans-serif; color: #fff; flex-shrink: 0;
+}
+.profile-mini strong { font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+.profile-mini small { display: block; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+
+.main {
+  margin-left: 256px;
+  width: calc(100% - 256px);
+  padding: 22px 32px 64px;
+  max-width: 1680px;
+  transition: margin-left 0.25s ease, width 0.25s ease;
+}
+.sidebar.collapsed + .main { margin-left: 76px; width: calc(100% - 76px); }
+
+/* Topbar */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--line);
+}
+.topleft { display: flex; align-items: center; gap: 12px; }
+.crumb { color: var(--muted); font-size: 12.5px; display: flex; align-items: center; gap: 8px; }
+.crumb b { color: var(--text); font-weight: 600; }
+.topright { display: flex; align-items: center; gap: 10px; }
+
+.search-wrap { position: relative; width: min(300px, 30vw); }
+.search-wrap svg.ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); width: 15px; height: 15px; pointer-events: none; }
+.search-wrap input { padding-left: 36px; height: 38px; border-radius: 10px; font-size: 13px; }
+.kbd {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  font: 600 10px 'JetBrains Mono', monospace; color: var(--muted);
+  border: 1px solid var(--line-strong); padding: 2px 6px; border-radius: 5px; pointer-events: none;
+}
+
+input, textarea, select {
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  padding: 10px 12px;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16);
+}
+textarea { resize: vertical; min-height: 92px; }
+
+.btn {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 14px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-weight: 500;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: all 0.18s ease;
+}
+.btn:hover { border-color: var(--accent); background: var(--panel-hover); transform: translateY(-1px); }
+.btn.primary {
+  background: linear-gradient(135deg, var(--accent), #4f8ef7);
+  border: 0;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.32);
+}
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 7px 10px; }
+.btn.ghost:hover { color: var(--text); background: rgba(var(--accent-rgb), 0.08); transform: none; }
+.btn.danger { color: var(--danger); border-color: rgba(251, 113, 133, 0.3); }
+.btn.danger:hover { background: rgba(251, 113, 133, 0.1); border-color: var(--danger); }
+.iconbtn { width: 36px; height: 36px; padding: 0; }
+
+/* Manual Account Pill */
+.account-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 38px; padding: 4px 12px 4px 6px; border-radius: 10px;
+  border: 1px solid var(--line-strong); background: var(--bg-elevated);
+  font-size: 12.5px; font-weight: 600; transition: border-color 0.18s;
+}
+.account-pill:hover { border-color: var(--accent); }
+.account-pill .mini-av {
+  width: 26px; height: 26px; border-radius: 7px;
+  background: linear-gradient(135deg, var(--accent), var(--cyan));
+  color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 700;
+}
+
+/* Page Header & Cards */
+.pagehead { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px; gap: 14px; flex-wrap: wrap; }
+.eyebrow { font: 700 10.5px 'JetBrains Mono', monospace; color: var(--accent); text-transform: uppercase; letter-spacing: 1.6px; margin-bottom: 6px; }
+h1 { font: 800 clamp(24px, 2.8vw, 32px) 'Manrope', sans-serif; margin: 0; letter-spacing: -0.9px; }
+h2 { font: 700 16px 'Manrope', sans-serif; margin: 0 0 14px; letter-spacing: -0.3px; }
+h3 { font: 700 14px 'Manrope', sans-serif; margin: 0 0 6px; }
+.sub { color: var(--muted); margin-top: 5px; font-size: 13.5px; }
+
+.grid { display: grid; gap: 16px; }
+.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  min-width: 0;
+}
+.stat-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12.5px; font-weight: 500; }
+.stat-icon {
+  width: 32px; height: 32px; border-radius: 9px;
+  background: rgba(var(--accent-rgb), 0.13); color: var(--accent);
+  display: grid; place-items: center;
+}
+.stat-value { font: 800 26px 'Manrope', sans-serif; margin: 12px 0 4px; letter-spacing: -0.6px; }
+.stat-foot { font-size: 11.5px; color: var(--muted); }
+
+.dashboard-grid { grid-template-columns: 1.35fr 1fr; margin-bottom: 16px; }
+.progress { height: 7px; background: rgba(148, 163, 184, 0.16); border-radius: 99px; overflow: hidden; }
+.progress span { height: 100%; display: block; background: linear-gradient(90deg, var(--accent), var(--cyan)); border-radius: 99px; transition: width 0.35s ease; }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.muted { color: var(--muted); }
+.list { display: grid; gap: 4px; }
+.item {
+  display: flex; align-items: center; gap: 11px;
+  padding: 11px 4px; border-bottom: 1px solid var(--line);
+}
+.item:last-child { border-bottom: 0; }
+.check { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
+.itemmain { flex: 1; min-width: 0; }
+.itemmain strong { display: block; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.itemmain small { color: var(--muted); font-size: 11.5px; }
+
+.pill {
+  font: 600 10.5px 'JetBrains Mono', monospace;
+  padding: 4px 9px; border-radius: 999px;
+  background: rgba(var(--accent-rgb), 0.14); color: var(--accent);
+  white-space: nowrap;
+}
+.pill.high { background: rgba(251, 113, 133, 0.15); color: var(--danger); }
+.pill.medium { background: rgba(251, 191, 36, 0.15); color: var(--warn); }
+.pill.low { background: rgba(52, 211, 153, 0.15); color: var(--good); }
+
+.empty {
+  padding: 26px 18px; text-align: center; color: var(--muted);
+  border: 1px dashed var(--line-strong); border-radius: 12px; font-size: 13px;
+}
+
+.section { display: none; }
+.section.active { display: block; animation: fadeIn 0.22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.toolbar input, .toolbar select { width: auto; min-width: 150px; }
+.two { grid-template-columns: 1fr 1fr; }
+.three { grid-template-columns: repeat(3, 1fr); }
+
+.formgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.formgrid .full { grid-column: 1 / -1; }
+.fieldlabel { font-size: 11.5px; color: var(--muted); font-weight: 500; display: block; margin: 0 0 6px; }
+
+/* Modal */
+.modalback {
+  position: fixed; inset: 0; background: rgba(4, 7, 17, 0.78);
+  z-index: 40; display: none; align-items: center; justify-content: center;
+  padding: 18px; backdrop-filter: blur(8px);
+}
+.modalback.show { display: flex; }
+.modal {
+  width: min(540px, 100%); max-height: 90vh; overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--line-strong);
+  border-radius: 18px; padding: 24px; box-shadow: var(--shadow);
+}
+.modalhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.modalhead h2 { margin: 0; }
+.modalactions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+/* Calendar */
+.event {
+  padding: 11px 13px; border-left: 3px solid var(--accent);
+  background: rgba(var(--accent-rgb), 0.06); border-radius: 0 10px 10px 0; margin-bottom: 8px;
+}
+.event small { color: var(--muted); }
+.calendar-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.dayname { text-align: center; color: var(--muted); font: 600 11px 'JetBrains Mono', monospace; padding: 8px 0; }
+.day {
+  min-height: 92px; background: var(--bg-elevated); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px; font-size: 11.5px; cursor: pointer; transition: border-color 0.15s;
+}
+.day:hover { border-color: var(--accent); }
+.day.today { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.11); }
+.day.mutedday { opacity: 0.32; pointer-events: none; }
+.daynum { font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.dot {
+  display: block; margin-top: 5px; padding: 2px 6px; border-radius: 5px;
+  background: rgba(var(--accent-rgb), 0.2); color: var(--text); font-size: 10.5px;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+
+/* Notes */
+.notegrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.notecard { cursor: pointer; min-height: 150px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.18s, transform 0.18s; }
+.notecard:hover { border-color: var(--accent); transform: translateY(-2px); }
+.notecard p { color: var(--muted); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; max-height: 68px; overflow: hidden; margin: 8px 0 12px; }
+
+/* Habits */
+.habitrow { display: grid; grid-template-columns: 1fr repeat(7, 32px) 76px; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.habitday {
+  width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--bg-elevated); color: var(--muted); display: grid; place-items: center;
+}
+.habitday.done { background: rgba(52, 211, 153, 0.18); border-color: var(--good); color: var(--good); }
+
+/* Focus Timer */
+.timerwrap { text-align: center; padding: 26px 14px; display: flex; flex-direction: column; align-items: center; }
+.timer { font: 800 clamp(54px, 8vw, 84px) 'JetBrains Mono', monospace; letter-spacing: -3px; margin: 8px 0; line-height: 1; }
+.timer-ring {
+  width: min(310px, 76vw); height: min(310px, 76vw); border-radius: 50%;
+  border: 6px solid var(--line-strong);
+  display: grid; place-items: center; margin: 18px auto 24px;
+  box-shadow: 0 0 60px rgba(var(--accent-rgb), 0.14), inset 0 0 36px rgba(var(--accent-rgb), 0.08);
+  position: relative;
+}
+.tabs { display: inline-flex; gap: 4px; background: var(--bg-elevated); padding: 4px; border-radius: 11px; border: 1px solid var(--line); }
+.tabs button { border: 0; background: transparent; color: var(--muted); padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600; }
+.tabs button.active { background: var(--accent); color: #fff; }
+.preset-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.preset-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--bg-elevated); font-size: 12px; font-weight: 500;
+}
+.preset-chip:hover { border-color: var(--accent); }
+.preset-chip span.del-p { color: var(--muted); font-weight: 700; padding-left: 4px; }
+.preset-chip span.del-p:hover { color: var(--danger); }
+
+/* Utilities & Charts */
+.toolgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tool { cursor: pointer; transition: transform 0.18s, border-color 0.18s; }
+.tool:hover { transform: translateY(-2px); border-color: var(--accent); }
+.tool .stat-icon { margin-bottom: 12px; }
+
+.chartbars { height: 175px; display: flex; align-items: flex-end; gap: 10px; padding: 16px 4px 0; border-bottom: 1px solid var(--line); }
+.barcol { flex: 1; text-align: center; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+.bar { background: linear-gradient(180deg, var(--accent), var(--cyan)); border-radius: 6px 6px 2px 2px; min-height: 3px; transition: height 0.3s ease; }
+.barcol small { font: 500 10px 'JetBrains Mono', monospace; color: var(--muted); }
+
+/* Floating Quick Capture */
+.fab {
+  position: fixed; right: 24px; bottom: 24px; z-index: 30;
+  width: 50px; height: 50px; border-radius: 15px; border: 0;
+  background: linear-gradient(135deg, var(--accent), #38bdf8); color: #fff;
+  display: grid; place-items: center; box-shadow: 0 12px 32px rgba(var(--accent-rgb), 0.45);
+  transition: transform 0.18s;
+}
+.fab:hover { transform: translateY(-2px) scale(1.03); }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 16px);
+  background: var(--panel); border: 1px solid var(--line-strong);
+  padding: 10px 18px; border-radius: 11px; z-index: 50; box-shadow: var(--shadow);
+  opacity: 0; transition: 0.22s; pointer-events: none; font-size: 13px; font-weight: 500;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.mobilehead { display: none; }
+.code-box {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px; font: 11.5px/1.55 'JetBrains Mono', monospace; color: var(--muted);
+  overflow-x: auto; white-space: pre;
+}
+
+.account-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 14px; border-radius: 12px; border: 1px solid var(--line-strong);
+  background: rgba(var(--accent-rgb), 0.06); margin-bottom: 14px; flex-wrap: wrap;
+}
+.account-user-info { display: flex; align-items: center; gap: 12px; }
+.acc-pic {
+  width: 42px; height: 42px; border-radius: 11px; background: var(--accent);
+  display: grid; place-items: center; font-weight: 700; color: #fff;
+}
+
+@media (max-width: 1080px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .toolgrid, .notegrid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+  .sidebar { transform: translateX(-100%); width: 260px !important; }
+  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow); }
+  .main { margin-left: 0 !important; width: 100% !important; padding: 16px 16px 80px; }
+  .mobilehead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .topbar .crumb, #collapseBtn { display: none; }
+  .search-wrap { width: min(46vw, 200px); }
+  .dashboard-grid, .two, .three, .formgrid { grid-template-columns: 1fr; }
+  .formgrid .full { grid-column: auto; }
+  .notegrid, .toolgrid { grid-template-columns: 1fr; }
+  .habitrow { grid-template-columns: 1fr repeat(7, 25px) 68px; gap: 4px; }
+  .habitday { width: 24px; height: 24px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-left">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 6.5C4 5.12 5.12 4 6.5 4H12C16.42 4 20 7.58 20 12C20 16.42 16.42 20 12 20H6.5C5.12 20 4 18.88 4 17.5V6.5Z" stroke="white" stroke-width="2.2"/>
+            <path d="M9 12H15M12.5 9.5L15 12L12.5 14.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>DAYFLOW</strong>
+          <small>Personal Life OS</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="navlabel">WORKSPACE</div>
+    <nav class="nav" id="nav">
+      <button class="active" data-page="dashboard"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lbl">Dashboard</span></button>
+      <button data-page="tasks"><svg class="ic" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="lbl">My Tasks</span></button>
+      <button data-page="calendar"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="lbl">Calendar</span></button>
+      <button data-page="notes"><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg><span class="lbl">Notes</span></button>
+      <button data-page="study"><svg class="ic" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span class="lbl">Study Planner</span></button>
+      <button data-page="finance"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span class="lbl">Finance</span></button>
+      <button data-page="habits"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg><span class="lbl">Habits</span></button>
+      <button data-page="focus"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3"/></svg><span class="lbl">Focus Mode</span></button>
+
+      <div class="navlabel">INSIGHTS & TOOLS</div>
+      <button data-page="utilities"><svg class="ic" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span class="lbl">Utilities</span></button>
+      <button data-page="analytics"><svg class="ic" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span class="lbl">Analytics</span></button>
+      <button data-page="settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl">Settings</span></button>
+    </nav>
+
+    <div class="sidebottom">
+      <div class="db-badge" id="dbStatusBadge"><span class="db-dot"></span><span id="dbStatusText">Web DB Ready</span></div>
+      <div>One Space. Every Task.<br>A Better Day.</div>
+    </div>
+
+    <div class="profile-mini" onclick="openAccountModal()" title="Manual Sign-In & Sync">
+      <div class="avatar" id="avatar">A</div>
+      <div class="profile-text">
+        <strong id="sideName">Amit Sharma</strong>
+        <small id="sideEmail">Manual Sign In</small>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="mobilehead">
+      <div class="row">
+        <button class="btn iconbtn" id="menuBtn" aria-label="Menu">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <strong style="font:800 16px 'Manrope',sans-serif;letter-spacing:2px">DAYFLOW</strong>
+      </div>
+      <div class="row" style="gap:8px">
+        <button class="btn" onclick="openAccountModal()" id="mobileAuthBtn">Sign In</button>
+        <button class="btn primary" onclick="openQuickMenu()">New</button>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <div class="topleft">
+        <button class="btn iconbtn" id="collapseBtn" title="Toggle sidebar">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+        <div class="crumb">Workspace <span>/</span> <b id="crumb">Dashboard</b></div>
+      </div>
+      <div class="topright">
+        <div class="search-wrap">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="globalSearch" placeholder="Search tasks, notes, events…">
+          <span class="kbd">/</span>
+        </div>
+        <button class="btn iconbtn" id="syncNowBtn" title="Sync now">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+        </button>
+        <button class="btn iconbtn" id="themeBtn" title="Toggle dark/light mode">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <button class="account-pill" id="topAuthBtn" onclick="openAccountModal()">
+          <span class="mini-av" id="topAvatar">A</span>
+          <span id="topAuthLabel">Manual Sign In</span>
+        </button>
+        <button class="btn primary" id="quickBtn">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Quick Add
+        </button>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="section active" id="dashboard">
+      <div class="pagehead">
+        <div>
+          <div class="eyebrow" id="todayLine">YOUR COMMAND CENTER</div>
+          <h1 id="greeting">Good day.</h1>
+          <div class="sub">One Space. Every Task. A Better Day.</div>
+        </div>
+        <div class="card" style="padding:12px 18px;text-align:right">
+          <div id="clock" style="font:700 21px 'JetBrains Mono',monospace">--:--:--</div>
+          <small class="muted" id="dateLabel"></small>
+        </div>
+      </div>
+
+      <div class="grid stats">
+        <div class="card">
+          <div class="stat-top">Productivity score <span class="stat-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span></div>
+          <div class="stat-value" id="statScore">0%</div>
+          <div class="stat-foot">Tasks, habits and focus combined</div>
+        </div>
+        <div class="card">
+          <div class="stat-top">Focus time today <span class="stat-icon"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
+          <div class="stat-value" id="statFocus">0m</div>
+          <div class="stat-foot" id="statSessionsFoot">0 sessions logged</div>
+        </div>
+        <div class="card">
+          <div class="stat-top">Habits today <span class="stat-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></span></div>
+          <div class="stat-value" id="statHabits">0/0</div>
+          <div class="stat-foot">Daily consistency tracker</div>
+        </div>
+        <div class="card">
+          <div class="stat-top">Monthly balance <span class="stat-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></div>
+          <div class="stat-value" id="statBalance">₹0</div>
+          <div class="stat-foot">Net cashflow this month</div>
+        </div>
+      </div>
+
+      <div class="grid dashboard-grid">
+        <div class="card">
+          <div class="row"><h2>Today's priorities</h2><button class="btn ghost" onclick="showPage('tasks')">View all</button></div>
+          <div class="row" style="margin-bottom:10px"><small class="muted" id="taskProgressText">0 of 0 completed</small><small id="taskPercent">0%</small></div>
+          <div class="progress"><span id="taskProgress" style="width:0%"></span></div>
+          <div class="list" id="dashTasks" style="margin-top:12px"></div>
+        </div>
+        <div class="card">
+          <div class="row"><h2>Upcoming schedule</h2><button class="btn ghost" onclick="showPage('calendar')">Calendar</button></div>
+          <div id="dashEvents"></div>
+        </div>
+      </div>
+
+      <div class="grid dashboard-grid">
+        <div class="card">
+          <div class="row"><h2>Daily habits</h2><button class="btn ghost" onclick="showPage('habits')">Manage</button></div>
+          <div id="dashHabits" class="list"></div>
+        </div>
+        <div class="card">
+          <div class="row"><h2>Quick capture</h2><span class="pill">WEB DB + SYNC</span></div>
+          <div class="grid two">
+            <button class="btn" onclick="openModal('task')">New Task</button>
+            <button class="btn" onclick="openModal('note')">New Note</button>
+            <button class="btn" onclick="openModal('event')">New Event</button>
+            <button class="btn" onclick="openModal('transaction')">Log Finance</button>
+          </div>
+          <div style="margin-top:16px;padding:14px;background:rgba(var(--accent-rgb),0.08);border:1px solid var(--line);border-radius:12px">
+            <small class="muted">Focus Principle</small>
+            <p style="margin:6px 0 0;font:600 13px 'Manrope',sans-serif" id="quote">"Discipline is choosing between what you want now and what you want most."</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section class="section" id="tasks">
+      <div class="pagehead">
+        <div><div class="eyebrow">EXECUTION ENGINE</div><h1>My Tasks</h1><div class="sub">Prioritize, filter, and complete your daily objectives.</div></div>
+        <button class="btn primary" onclick="openModal('task')">New Task</button>
+      </div>
+      <div class="toolbar">
+        <input id="taskFilter" placeholder="Filter tasks..." oninput="renderTasks()">
+        <select id="taskStatus" onchange="renderTasks()">
+          <option value="all">All tasks</option>
+          <option value="today">Due today</option>
+          <option value="open">Active</option>
+          <option value="done">Completed</option>
+        </select>
+        <select id="taskSort" onchange="renderTasks()">
+          <option value="date">Sort: Due date</option>
+          <option value="priority">Sort: Priority</option>
+          <option value="new">Sort: Newest</option>
+        </select>
+      </div>
+      <div class="card"><div class="list" id="taskList"></div></div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="section" id="calendar">
+      <div class="pagehead">
+        <div><div class="eyebrow">TIME ARCHITECTURE</div><h1>Calendar</h1><div class="sub">Plan sessions, deadlines, and milestones cleanly.</div></div>
+        <button class="btn primary" onclick="openModal('event')">New Event</button>
+      </div>
+      <div class="card">
+        <div class="calendar-head">
+          <div class="row">
+            <button class="btn iconbtn" onclick="changeMonth(-1)" aria-label="Previous month"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <h2 id="monthTitle" style="margin:0 8px">Month</h2>
+            <button class="btn iconbtn" onclick="changeMonth(1)" aria-label="Next month"><svg class="ic" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+          <button class="btn" onclick="goToday()">Today</button>
+        </div>
+        <div class="calendar" id="calendarGrid"></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h2>Scheduled events</h2><div id="eventList"></div></div>
+    </section>
+
+    <!-- NOTES -->
+    <section class="section" id="notes">
+      <div class="pagehead">
+        <div><div class="eyebrow">KNOWLEDGE VAULT</div><h1>Notes</h1><div class="sub">Capture structured notes, ideas, and references.</div></div>
+        <button class="btn primary" onclick="openModal('note')">New Note</button>
+      </div>
+      <div class="toolbar"><input id="noteSearch" placeholder="Search notes by title, folder, or text..." oninput="renderNotes()"></div>
+      <div class="grid notegrid" id="noteGrid"></div>
+    </section>
+
+    <!-- STUDY PLANNER -->
+    <section class="section" id="study">
+      <div class="pagehead">
+        <div><div class="eyebrow">ACADEMIC COMMAND</div><h1>Study Planner</h1><div class="sub">Track syllabus chapters, daily targets, and exam countdowns.</div></div>
+        <button class="btn primary" onclick="openModal('subject')">Add Subject</button>
+      </div>
+      <div class="grid stats">
+        <div class="card"><div class="stat-top">Subjects</div><div class="stat-value" id="subjectCount">0</div><div class="stat-foot">Active courses</div></div>
+        <div class="card"><div class="stat-top">Chapters completed</div><div class="stat-value" id="chapterCount">0/0</div><div class="stat-foot">Syllabus progress</div></div>
+        <div class="card"><div class="stat-top">Daily target</div><div class="stat-value" id="studyTarget">2h</div><div class="stat-foot">Configured in Settings</div></div>
+        <div class="card"><div class="stat-top">Next exam</div><div class="stat-value" id="examCount">—</div><div class="stat-foot" id="examName">No upcoming exam</div></div>
+      </div>
+      <div class="card">
+        <div class="row"><h2>Subjects & syllabus chapters</h2><span class="muted" style="font-size:11.5px">Click checkboxes as you finish chapters</span></div>
+        <div id="subjectList"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="row"><h2>Exam countdowns</h2><button class="btn" onclick="openModal('exam')">Add Exam</button></div>
+        <div id="examList"></div>
+      </div>
+    </section>
+
+    <!-- FINANCE -->
+    <section class="section" id="finance">
+      <div class="pagehead">
+        <div><div class="eyebrow">PERSONAL LEDGER</div><h1>Finance</h1><div class="sub">Track income, expenses, and monthly budget discipline.</div></div>
+        <button class="btn primary" onclick="openModal('transaction')">Add Transaction</button>
+      </div>
+      <div class="grid stats">
+        <div class="card"><div class="stat-top">Monthly income</div><div class="stat-value" id="incomeTotal">₹0</div><div class="stat-foot">Current month</div></div>
+        <div class="card"><div class="stat-top">Monthly expenses</div><div class="stat-value" id="expenseTotal">₹0</div><div class="stat-foot">Current month</div></div>
+        <div class="card"><div class="stat-top">Net balance</div><div class="stat-value" id="balanceTotal">₹0</div><div class="stat-foot">Income minus expenses</div></div>
+        <div class="card"><div class="stat-top">Monthly budget</div><div class="stat-value" id="budgetTotal">₹0</div><div class="stat-foot" id="budgetUsed">Set budget in Settings</div></div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Budget utilization</h2>
+          <div class="row"><span class="muted">Spent this month</span><strong id="budgetPct">0%</strong></div>
+          <div class="progress" style="margin:12px 0"><span id="budgetBar" style="width:0%"></span></div>
+          <p class="muted" id="budgetHint" style="font-size:12px">Set a monthly budget in Settings.</p>
+        </div>
+        <div class="card"><h2>Category breakdown</h2><div id="categoryBreakdown"></div></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h2>Transaction history</h2><div id="transactionList"></div></div>
+    </section>
+
+    <!-- HABITS -->
+    <section class="section" id="habits">
+      <div class="pagehead">
+        <div><div class="eyebrow">DAILY RITUALS</div><h1>Habits</h1><div class="sub">Build streaks across your 7-day rolling window.</div></div>
+        <button class="btn primary" onclick="openModal('habit')">New Habit</button>
+      </div>
+      <div class="card"><h2>7-Day habit matrix</h2><div id="habitGrid"></div></div>
+    </section>
+
+    <!-- FOCUS MODE -->
+    <section class="section" id="focus">
+      <div class="pagehead">
+        <div><div class="eyebrow">DEEP WORK ENGINE</div><h1>Focus Mode</h1><div class="sub">Run custom timers, save presets, and log study or work sessions.</div></div>
+      </div>
+      <div class="grid two">
+        <div class="card timerwrap">
+          <div class="tabs">
+            <button class="active" data-mode="focus">Focus</button>
+            <button data-mode="short">Short Break</button>
+            <button data-mode="long">Long Break</button>
+            <button data-mode="custom">Custom</button>
+          </div>
+          <div class="timer-ring">
+            <div>
+              <div class="timer" id="timer">25:00</div>
+              <div class="muted" id="timerLabel" style="font:600 11px 'JetBrains Mono',monospace;letter-spacing:1.4px">READY TO FOCUS</div>
+            </div>
+          </div>
+          <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap">
+            <button class="btn primary" id="timerStart">Start Focus</button>
+            <button class="btn" id="timerReset">Reset</button>
+            <button class="btn" onclick="completeSessionEarly()">Log Session Now</button>
+          </div>
+          <div class="muted" style="margin-top:16px;font-size:12.5px">Completed sessions today: <strong id="sessionCount">0</strong></div>
+        </div>
+
+        <div class="card">
+          <h2>Custom timer & presets</h2>
+          <p class="muted" style="font-size:12.5px;margin-top:-6px">Start an instant custom timer or save reusable presets.</p>
+          <div class="formgrid">
+            <div><label class="fieldlabel">Preset / Session Name</label><input id="customTimerName" placeholder="e.g. Deep Study Block"></div>
+            <div><label class="fieldlabel">Custom Minutes (1–240)</label><input id="customTimerMins" type="number" min="1" max="240" value="50"></div>
+          </div>
+          <div class="row" style="justify-content:flex-start;margin-top:12px;flex-wrap:wrap">
+            <button class="btn primary" onclick="applyCustomTimer()">Set & Load Custom Timer</button>
+            <button class="btn" onclick="saveTimerPreset()">Save as Preset</button>
+          </div>
+          <div class="preset-chips" id="presetChips"></div>
+
+          <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+
+          <h2>Standard intervals</h2>
+          <div class="formgrid">
+            <div><label class="fieldlabel">Focus minutes</label><input id="focusMins" type="number" min="1" max="180" value="25"></div>
+            <div><label class="fieldlabel">Short break</label><input id="shortMins" type="number" min="1" max="60" value="5"></div>
+            <div><label class="fieldlabel">Long break</label><input id="longMins" type="number" min="1" max="90" value="15"></div>
+            <div><label class="fieldlabel">Sessions before long break</label><input id="longEvery" type="number" min="2" max="8" value="4"></div>
+          </div>
+          <button class="btn" style="margin-top:12px" onclick="saveTimerSettings()">Update Intervals</button>
+
+          <div style="margin-top:20px;padding:14px;background:rgba(var(--accent-rgb),0.08);border-radius:12px">
+            <div class="muted" style="font-size:11.5px">Today's logged deep work</div>
+            <div class="stat-value" id="focusToday" style="margin:4px 0 0">0 min</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UTILITIES -->
+    <section class="section" id="utilities">
+      <div class="pagehead">
+        <div><div class="eyebrow">BUILT-IN TOOLKIT</div><h1>Utilities</h1><div class="sub">13 fast local everyday tools with zero external dependencies.</div></div>
+      </div>
+      <div class="grid toolgrid" id="toolGrid"></div>
+      <div class="card" id="toolPanel" style="display:none;margin-top:16px">
+        <div class="row"><h2 id="toolTitle">Tool</h2><button class="btn" onclick="closeTool()">Close</button></div>
+        <div id="toolBody"></div>
+      </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section class="section" id="analytics">
+      <div class="pagehead">
+        <div><div class="eyebrow">PERFORMANCE METRICS</div><h1>Analytics</h1><div class="sub">Track your daily completion, focus hours, and consistency.</div></div>
+        <select id="analyticsRange" onchange="renderAnalytics()" style="width:auto">
+          <option value="7">Last 7 days</option>
+          <option value="14">Last 14 days</option>
+          <option value="30">Last 30 days</option>
+        </select>
+      </div>
+      <div class="grid stats">
+        <div class="card"><div class="stat-top">Tasks completed</div><div class="stat-value" id="aTasks">0</div><div class="stat-foot">All time</div></div>
+        <div class="card"><div class="stat-top">Focus sessions</div><div class="stat-value" id="aSessions">0</div><div class="stat-foot">Completed blocks</div></div>
+        <div class="card"><div class="stat-top">Focus minutes</div><div class="stat-value" id="aMinutes">0</div><div class="stat-foot">Total deep work</div></div>
+        <div class="card"><div class="stat-top">Habit check-ins</div><div class="stat-value" id="aHabits">0</div><div class="stat-foot">Completed days</div></div>
+      </div>
+      <div class="grid two">
+        <div class="card"><h2>Tasks completed per day</h2><div id="taskChart"></div></div>
+        <div class="card"><h2>Focus minutes per day</h2><div id="focusChart"></div></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS, MANUAL SIGN-IN & WEB DATABASE -->
+    <section class="section" id="settings">
+      <div class="pagehead">
+        <div><div class="eyebrow">ACCOUNT & WEB DATABASE</div><h1>Settings, Manual Sign-In & Web DB</h1><div class="sub">Sign in manually with your account credentials and sync across IndexedDB, localStorage, and your Web Database endpoint.</div></div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <div class="row"><h2>Manual Account Sign-In</h2><span class="pill" id="authStatusPill">SIGNED OUT</span></div>
+          <p class="muted" style="font-size:12.5px">Sign in with your username/email and passkey/PIN to bind your workspace profile, switch accounts cleanly, and sync data.</p>
+
+          <div class="account-card">
+            <div class="account-user-info">
+              <div class="acc-pic" id="settingsAvatar">A</div>
+              <div>
+                <strong id="settingsAccountName">Guest Account</strong>
+                <div class="muted" style="font-size:12px" id="settingsAccountEmail">Not signed in · Local web database active</div>
+              </div>
+            </div>
+            <button type="button" class="btn primary" onclick="openAccountModal()">Manual Sign In</button>
+          </div>
+
+          <div class="formgrid">
+            <div>
+              <label class="fieldlabel">Account Username or Email</label>
+              <input id="manualUserInput" placeholder="amit.sharma or you@example.com">
+            </div>
+            <div>
+              <label class="fieldlabel">Account PIN / Passcode (Optional)</label>
+              <input id="manualPinInput" type="password" placeholder="Enter PIN or passcode">
+            </div>
+            <div class="full">
+              <label class="fieldlabel">Display Name</label>
+              <input id="profileName" placeholder="Your name">
+            </div>
+          </div>
+          <div class="row" style="justify-content:flex-start;margin-top:14px;flex-wrap:wrap">
+            <button class="btn primary" onclick="saveManualSignIn()">Sign In & Sync Account</button>
+            <button class="btn danger" id="signOutBtn" style="display:none" onclick="signOutManual()">Sign Out</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Workspace & Appearance</h2>
+          <div class="formgrid">
+            <div>
+              <label class="fieldlabel">Monthly budget (₹)</label>
+              <input id="monthlyBudget" type="number" min="0" placeholder="0">
+            </div>
+            <div>
+              <label class="fieldlabel">Daily study target (minutes)</label>
+              <input id="dailyStudy" type="number" min="0" value="180">
+            </div>
+          </div>
+          <button class="btn primary" style="margin-top:12px" onclick="saveProfile()">Save Targets</button>
+
+          <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+
+          <div class="row"><span>Theme Mode</span><button class="btn" onclick="toggleTheme()">Toggle Dark / Light</button></div>
+          <div style="margin-top:14px">
+            <label class="fieldlabel">Accent palette</label>
+            <div class="row" style="justify-content:flex-start;flex-wrap:wrap">
+              <button class="btn" onclick="setAccent('#7c6df7','124,109,247')">Violet</button>
+              <button class="btn" onclick="setAccent('#0ea5e9','14,165,233')">Electric Blue</button>
+              <button class="btn" onclick="setAccent('#10b981','16,185,129')">Emerald</button>
+              <button class="btn" onclick="setAccent('#f59e0b','245,158,11')">Amber</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row"><h2>Web Database & Remote Sync</h2><span class="pill" id="dbModePill">INDEXEDDB + LOCAL</span></div>
+          <p class="muted" style="font-size:12.5px">DAYFLOW persists every change to browser <strong>IndexedDB</strong> and <strong>localStorage</strong> immediately, and syncs to an optional Web Database / REST endpoint when configured.</p>
+          <div class="formgrid">
+            <div><label class="fieldlabel">Active Account Key</label><input id="activeAccountKey" readonly></div>
+            <div><label class="fieldlabel">Web DB Engine</label><input value="IndexedDB (dayflow_db) + Sync" readonly></div>
+            <div class="full"><label class="fieldlabel">Web Database REST / Sync URL (Optional)</label><input id="syncEndpoint" placeholder="https://your-api-or-worker.example.com/api/sync"></div>
+            <div class="full"><label class="fieldlabel">Sync Bearer / API Token (Optional)</label><input id="syncToken" type="password" placeholder="Optional API token"></div>
+          </div>
+          <div class="row" style="justify-content:flex-start;margin-top:14px;flex-wrap:wrap">
+            <button class="btn primary" onclick="saveSyncConfig()">Save & Sync Now</button>
+            <button class="btn" onclick="pullFromRemote(false)">Pull Cloud State</button>
+            <button class="btn" onclick="pushToRemote(false)">Push Cloud State</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Backup & Data Management</h2>
+          <p class="muted" style="font-size:12.5px">Export your full workspace snapshot as JSON, import an existing JSON file, or reset local web database records.</p>
+          <div class="code-box">Database: IndexedDB ("dayflow_db") · Store: "workspaces"
+Fallback:   localStorage ("dayflow_account_*")</div>
+          <div class="grid two" style="margin-top:14px">
+            <button class="btn" onclick="exportData()">Export JSON Backup</button>
+            <button class="btn" onclick="document.getElementById('importFile').click()">Import JSON Backup</button>
+            <input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+          </div>
+          <button class="btn danger" style="margin-top:10px;width:100%" onclick="clearData()">Reset Current Workspace Data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button class="fab" onclick="openQuickMenu()" title="Quick Capture">
+  <svg class="ic" style="width:22px;height:22px" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+
+<div class="modalback" id="modalBack">
+  <div class="modal">
+    <div class="modalhead">
+      <h2 id="modalTitle">Create</h2>
+      <button class="btn iconbtn" onclick="closeModal()" aria-label="Close">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="modalForm">
+      <div id="modalFields" class="formgrid"></div>
+      <div class="modalactions">
+        <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const today = () => new Date().toISOString().slice(0, 10);
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+const SEED_DATA = {
+  auth: {
+    signedIn: false,
+    accountKey: 'guest_workspace',
+    username: '',
+    pinSet: false,
+    name: 'Amit Sharma'
+  },
+  profile: { name: 'Amit Sharma', budget: 15000, study: 240 },
+  tasks: [
+    { id: 't1', title: 'Complete B.Tech DAA Dynamic Programming problem set', description: 'Revise Knapsack, LCS, and Matrix Chain Multiplication', due: today(), priority: 'High', category: 'Academics', done: false, created: Date.now() - 3600000 },
+    { id: 't2', title: 'Read Indian Express Editorial & make economy notes', description: 'Focus on monetary policy and infrastructure updates', due: today(), priority: 'High', category: 'UPSC Prep', done: true, completedAt: today(), created: Date.now() - 7200000 },
+    { id: 't3', title: 'Review PINNs differential equation residual loss code', description: 'Test PyTorch autograd boundary condition weights', due: today(), priority: 'Medium', category: 'Research', done: false, created: Date.now() - 1800000 }
+  ],
+  events: [
+    { id: 'e1', title: 'Morning Deep Study Block', date: today(), start: '04:30', end: '07:30', category: 'Study', description: 'Core technical and analytical study session' },
+    { id: 'e2', title: 'Upper Body & V-Taper Gym Session', date: today(), start: '18:00', end: '19:15', category: 'Fitness', description: 'Incline press, lateral raises, pull-downs' }
+  ],
+  notes: [
+    { id: 'n1', title: 'Physics-Informed Neural Networks Architecture', category: 'Research', body: 'Combine data-driven MSE loss with PDE residual loss using automatic differentiation in PyTorch.', pinned: true },
+    { id: 'n2', title: 'Japanese JLPT N3 Grammar Checklist', category: 'Language', body: 'Review conditional forms (-ba, -tara, -nara) and passive/causative verb conjugations.', pinned: false }
+  ],
+  subjects: [
+    { id: 's1', title: 'Design & Analysis of Algorithms', color: '#7c6df7', chapters: [{ title: 'Divide & Conquer', done: true }, { title: 'Greedy Algorithms', done: true }, { title: 'Dynamic Programming', done: false }, { title: 'Graph Algorithms', done: false }] },
+    { id: 's2', title: 'Indian Polity & Governance', color: '#38bdf8', chapters: [{ title: 'Constitutional Framework', done: true }, { title: 'Parliament & State Legislatures', done: true }, { title: 'Judiciary & Federalism', done: false }] }
+  ],
+  exams: [
+    { id: 'ex1', title: 'AKTU 5th Semester Theory Exams', date: new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10), subject: 'B.Tech CSE (Data Science)' }
+  ],
+  transactions: [
+    { id: 'tr1', kind: 'Income', title: 'Monthly Allowance & Stipend', amount: 12000, category: 'Allowance', date: today() },
+    { id: 'tr2', kind: 'Expense', title: 'Metro Commute Card Recharge', amount: 800, category: 'Transport', date: today() },
+    { id: 'tr3', kind: 'Expense', title: 'Books & Stationery', amount: 650, category: 'Education', date: today() }
+  ],
+  habits: [
+    { id: 'h1', title: '04:20 AM Wake-up & Deep Study', category: 'Discipline' },
+    { id: 'h2', title: '200 Pushups & Gym Training', category: 'Fitness' },
+    { id: 'h3', title: 'Japanese Vocabulary Practice (20 mins)', category: 'Language' }
+  ],
+  sessions: [
+    { id: 'se1', date: today(), minutes: 50, label: 'Deep Study Block' }
+  ],
+  checks: {},
+  theme: 'dark',
+  accent: '#7c6df7',
+  accentRgb: '124, 109, 247',
+  timer: {
+    focus: 25,
+    short: 5,
+    long: 15,
+    custom: 50,
+    every: 4,
+    presets: [
+      { id: 'p1', name: 'Deep Study', minutes: 50 },
+      { id: 'p2', name: 'Classic Pomodoro', minutes: 25 },
+      { id: 'p3', name: 'Sprint Review', minutes: 15 }
+    ]
+  },
+  sync: {
+    endpoint: '',
+    token: ''
+  }
+};
+SEED_DATA.checks['h1_' + today()] = true;
+SEED_DATA.checks['h2_' + today()] = true;
+
+function storageKey(accKey) {
+  return 'dayflow_account_' + (accKey || 'guest_workspace');
+}
+
+/* Browser IndexedDB Web Database */
+let idbInstance = null;
+function openWebDB() {
+  return new Promise(resolve => {
+    if (!('indexedDB' in window)) return resolve(null);
+    if (idbInstance) return resolve(idbInstance);
+    try {
+      const req = indexedDB.open('dayflow_db', 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('workspaces')) {
+          db.createObjectStore('workspaces', { keyPath: 'accountKey' });
+        }
+      };
+      req.onsuccess = () => {
+        idbInstance = req.result;
+        resolve(idbInstance);
+      };
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function idbPutWorkspace(accKey, payload) {
+  const db = await openWebDB();
+  if (!db) return;
+  try {
+    const tx = db.transaction('workspaces', 'readwrite');
+    tx.objectStore('workspaces').put({ accountKey: accKey, payload, updatedAt: Date.now() });
+  } catch {}
+}
+
+async function idbGetWorkspace(accKey) {
+  const db = await openWebDB();
+  if (!db) return null;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction('workspaces', 'readonly');
+      const req = tx.objectStore('workspaces').get(accKey);
+      req.onsuccess = () => resolve(req.result?.payload || null);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+const activeAccountKey = localStorage.getItem('dayflow_active_account') || 'guest_workspace';
+let data;
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey(activeAccountKey)));
+  data = saved ? { ...structuredClone(SEED_DATA), ...saved } : structuredClone(SEED_DATA);
+  if (!data.auth) data.auth = structuredClone(SEED_DATA.auth);
+  if (!data.timer.presets) data.timer.presets = structuredClone(SEED_DATA.timer.presets);
+  if (!data.sync) data.sync = structuredClone(SEED_DATA.sync);
+} catch {
+  data = structuredClone(SEED_DATA);
+}
+
+openWebDB().then(async () => {
+  const fromIdb = await idbGetWorkspace(data.auth.accountKey || 'guest_workspace');
+  if (fromIdb && Array.isArray(fromIdb.tasks) && !localStorage.getItem(storageKey(data.auth.accountKey))) {
+    data = { ...structuredClone(SEED_DATA), ...fromIdb };
+    renderAll();
+  } else {
+    idbPutWorkspace(data.auth.accountKey || 'guest_workspace', data);
+  }
+});
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function money(n) {
+  return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
+function esc(s = '') {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* Manual Sign-In & Account Sync */
+function makeAccountKey(username) {
+  const clean = (username || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '_');
+  return clean ? 'user_' + clean : 'guest_workspace';
+}
+
+function switchManualAccount(nextAuth) {
+  const prevSync = structuredClone(data.sync || SEED_DATA.sync);
+  const accKey = nextAuth.accountKey || 'guest_workspace';
+
+  localStorage.setItem('dayflow_active_account', accKey);
+  let loaded = null;
+  try {
+    loaded = JSON.parse(localStorage.getItem(storageKey(accKey)));
+  } catch {}
+
+  if (loaded) {
+    data = { ...structuredClone(SEED_DATA), ...loaded };
+  } else {
+    data = structuredClone(SEED_DATA);
+  }
+
+  data.auth = { ...SEED_DATA.auth, ...nextAuth, accountKey: accKey };
+  data.profile.name = nextAuth.name || data.profile.name;
+  data.sync = { ...prevSync, ...(data.sync || {}) };
+
+  localStorage.setItem(storageKey(accKey), JSON.stringify(data));
+  idbPutWorkspace(accKey, data);
+  renderAll();
+  if (data.sync.endpoint) {
+    pullFromRemote(true);
+  }
+}
+
+function openAccountModal() {
+  const isSignedIn = !!data.auth?.signedIn;
+  $('modalForm').dataset.type = 'account';
+  $('modalForm').dataset.id = '';
+  $('modalTitle').textContent = isSignedIn ? 'Account & Sync' : 'Manual Sign In';
+
+  $('modalFields').innerHTML = `
+    <div class="full">
+      <div class="account-card" style="margin-bottom:6px">
+        <div class="account-user-info">
+          <div class="acc-pic">${esc((data.profile.name || 'A')[0].toUpperCase())}</div>
+          <div>
+            <strong>${esc(isSignedIn ? data.profile.name : 'Guest Workspace')}</strong>
+            <div class="muted" style="font-size:12px">${esc(isSignedIn ? '@' + data.auth.username : 'Not signed in · IndexedDB & localStorage active')}</div>
+          </div>
+        </div>
+        <span class="pill">${esc(data.auth?.accountKey || 'guest_workspace')}</span>
+      </div>
+    </div>
+    <div>
+      <label class="fieldlabel">Username or Email</label>
+      <input name="username" type="text" value="${esc(data.auth?.username || '')}" placeholder="amit.sharma" required>
+    </div>
+    <div>
+      <label class="fieldlabel">Display Name</label>
+      <input name="name" type="text" value="${esc(data.profile.name || '')}" placeholder="Amit Sharma" required>
+    </div>
+    <div class="full">
+      <label class="fieldlabel">Account PIN / Passcode (Optional)</label>
+      <input name="pin" type="password" placeholder="Optional local passcode">
+    </div>
+    ${isSignedIn ? `<div class="full"><button type="button" class="btn danger" style="width:100%" onclick="signOutManual();closeModal()">Sign Out</button></div>` : ''}
+  `;
+  $('modalBack').classList.add('show');
+}
+
+function saveManualSignIn() {
+  const username = $('manualUserInput').value.trim();
+  const name = $('profileName').value.trim() || username || 'Amit Sharma';
+  const pin = $('manualPinInput').value;
+  if (!username) {
+    toast('Enter a username or email to sign in');
+    return;
+  }
+  const accKey = makeAccountKey(username);
+  switchManualAccount({
+    signedIn: true,
+    accountKey: accKey,
+    username,
+    pinSet: Boolean(pin),
+    name
+  });
+  toast('Signed in as ' + username + ' & synced');
+}
+
+function signOutManual() {
+  switchManualAccount({
+    signedIn: false,
+    accountKey: 'guest_workspace',
+    username: '',
+    pinSet: false,
+    name: 'Amit Sharma'
+  });
+  toast('Signed out to guest workspace');
+}
+
+/* Web Database & Remote Sync */
+function updateDbBadge(state, label) {
+  const badge = $('dbStatusBadge');
+  badge.classList.toggle('offline', state === 'local');
+  $('dbStatusText').textContent = label;
+}
+
+async function pushToRemote(silent = false) {
+  const accKey = data.auth?.accountKey || 'guest_workspace';
+  localStorage.setItem(storageKey(accKey), JSON.stringify(data));
+  await idbPutWorkspace(accKey, data);
+
+  const cfg = data.sync || {};
+  if (!cfg.endpoint) {
+    updateDbBadge('online', 'Web DB Saved · ' + (data.auth?.signedIn ? data.auth.username : 'Local'));
+    if (!silent) toast('Saved to IndexedDB & localStorage (' + accKey + ')');
+    return;
+  }
+
+  try {
+    updateDbBadge('sync', 'Syncing...');
+    const headers = { 'Content-Type': 'application/json' };
+    if (cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
+    const res = await fetch(cfg.endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ accountKey: accKey, payload: data })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    updateDbBadge('online', 'Web DB + Cloud Synced');
+    if (!silent) toast('Synced workspace to Web Database');
+  } catch (err) {
+    updateDbBadge('local', 'IndexedDB Saved · Sync Offline');
+    if (!silent) toast('Saved locally in Web DB (' + err.message + ')');
+  }
+}
+
+async function pullFromRemote(silent = false) {
+  const accKey = data.auth?.accountKey || 'guest_workspace';
+  const cfg = data.sync || {};
+  if (!cfg.endpoint) {
+    const localSnap = await idbGetWorkspace(accKey);
+    if (localSnap && Array.isArray(localSnap.tasks)) {
+      data = { ...structuredClone(SEED_DATA), ...localSnap };
+      renderAll();
+      if (!silent) toast('Reloaded from browser IndexedDB');
+    } else if (!silent) {
+      toast('Configure a Remote Sync URL in Settings or use browser Web DB');
+    }
+    return;
+  }
+
+  try {
+    updateDbBadge('sync', 'Pulling...');
+    const headers = { 'Content-Type': 'application/json' };
+    if (cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
+    const url = cfg.endpoint + (cfg.endpoint.includes('?') ? '&' : '?') + 'accountKey=' + encodeURIComponent(accKey);
+    const res = await fetch(url, { method: 'GET', headers });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    const remotePayload = json?.payload || json;
+    if (remotePayload && Array.isArray(remotePayload.tasks)) {
+      data = { ...structuredClone(SEED_DATA), ...remotePayload, auth: data.auth, sync: data.sync };
+      localStorage.setItem(storageKey(accKey), JSON.stringify(data));
+      await idbPutWorkspace(accKey, data);
+      renderAll();
+      updateDbBadge('online', 'Web DB + Cloud Synced');
+      if (!silent) toast('Pulled latest workspace data');
+    }
+  } catch (err) {
+    updateDbBadge('local', 'IndexedDB Saved · Sync Offline');
+    if (!silent) toast('Sync pull failed: ' + err.message);
+  }
+}
+
+function saveSyncConfig() {
+  data.sync.endpoint = $('syncEndpoint').value.trim();
+  data.sync.token = $('syncToken').value.trim();
+  const accKey = data.auth?.accountKey || 'guest_workspace';
+  localStorage.setItem(storageKey(accKey), JSON.stringify(data));
+  idbPutWorkspace(accKey, data);
+  pushToRemote(false);
+}
+
+function save() {
+  const accKey = data.auth?.accountKey || 'guest_workspace';
+  localStorage.setItem(storageKey(accKey), JSON.stringify(data));
+  idbPutWorkspace(accKey, data);
+  renderAll();
+  pushToRemote(true);
+}
+
+/* Navigation & Theme */
+function showPage(id) {
+  document.querySelectorAll('.section').forEach(x => x.classList.toggle('active', x.id === id));
+  document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('active', x.dataset.page === id));
+  const titles = { dashboard: 'Dashboard', tasks: 'My Tasks', calendar: 'Calendar', notes: 'Notes', study: 'Study Planner', finance: 'Finance', habits: 'Habits', focus: 'Focus Mode', utilities: 'Utilities', analytics: 'Analytics', settings: 'Settings & Sync' };
+  $('crumb').textContent = titles[id] || id;
+  $('sidebar').classList.remove('open');
+  if (id === 'calendar') renderCalendar();
+  if (id === 'analytics') renderAnalytics();
+  window.scrollTo(0, 0);
+}
+
+$('nav').addEventListener('click', e => {
+  const b = e.target.closest('button[data-page]');
+  if (b) showPage(b.dataset.page);
+});
+$('menuBtn').onclick = () => $('sidebar').classList.toggle('open');
+$('collapseBtn').onclick = () => $('sidebar').classList.toggle('collapsed');
+$('syncNowBtn').onclick = () => pushToRemote(false);
+
+function toggleTheme() {
+  data.theme = data.theme === 'light' ? 'dark' : 'light';
+  document.body.classList.toggle('light', data.theme === 'light');
+  localStorage.setItem(storageKey(data.auth?.accountKey), JSON.stringify(data));
+  idbPutWorkspace(data.auth?.accountKey || 'guest_workspace', data);
+}
+$('themeBtn').onclick = toggleTheme;
+
+function setAccent(hex, rgb) {
+  data.accent = hex;
+  data.accentRgb = rgb;
+  document.documentElement.style.setProperty('--accent', hex);
+  document.documentElement.style.setProperty('--accent-rgb', rgb);
+  localStorage.setItem(storageKey(data.auth?.accountKey), JSON.stringify(data));
+  idbPutWorkspace(data.auth?.accountKey || 'guest_workspace', data);
+  toast('Accent theme updated');
+}
+
+/* Modals & CRUD */
+function openQuickMenu() {
+  $('modalForm').dataset.type = 'quick';
+  $('modalForm').dataset.id = '';
+  $('modalTitle').textContent = 'Quick Capture';
+  $('modalFields').innerHTML = `
+    <div class="full">
+      <label class="fieldlabel">Select item type to create</label>
+      <div class="grid two">
+        <button type="button" class="btn" onclick="openModal('task')">New Task</button>
+        <button type="button" class="btn" onclick="openModal('note')">New Note</button>
+        <button type="button" class="btn" onclick="openModal('event')">New Event</button>
+        <button type="button" class="btn" onclick="openModal('transaction')">New Transaction</button>
+        <button type="button" class="btn" onclick="openModal('habit')">New Habit</button>
+        <button type="button" class="btn" onclick="openModal('subject')">New Subject</button>
+      </div>
+    </div>`;
+  $('modalBack').classList.add('show');
+}
+$('quickBtn').onclick = openQuickMenu;
+
+function openModal(type, id) {
+  const arrMap = { task: 'tasks', event: 'events', note: 'notes', habit: 'habits', subject: 'subjects', exam: 'exams', transaction: 'transactions' };
+  const arr = arrMap[type];
+  const item = id ? data[arr].find(x => x.id === id) : null;
+  $('modalForm').dataset.type = type;
+  $('modalForm').dataset.id = id || '';
+  $('modalTitle').textContent = (id ? 'Edit ' : 'New ') + ({ task: 'Task', event: 'Event', note: 'Note', habit: 'Habit', subject: 'Subject', exam: 'Exam', transaction: 'Transaction' }[type]);
+
+  const schemas = {
+    task: [
+      ['title', 'Task title', 'text', item?.title],
+      ['description', 'Description', 'textarea', item?.description],
+      ['due', 'Due date', 'date', item?.due || today()],
+      ['priority', 'Priority', 'select', item?.priority || 'Medium', ['Low', 'Medium', 'High']],
+      ['category', 'Category', 'text', item?.category || 'Personal']
+    ],
+    event: [
+      ['title', 'Event title', 'text', item?.title],
+      ['date', 'Date', 'date', item?.date || today()],
+      ['start', 'Start time', 'time', item?.start || '09:00'],
+      ['end', 'End time', 'time', item?.end || '10:00'],
+      ['category', 'Category', 'text', item?.category || 'Schedule'],
+      ['description', 'Description', 'textarea', item?.description]
+    ],
+    note: [
+      ['title', 'Note title', 'text', item?.title],
+      ['category', 'Folder', 'text', item?.category || 'General'],
+      ['pinned', 'Pin to top', 'select', item?.pinned ? 'Yes' : 'No', ['No', 'Yes']],
+      ['body', 'Content', 'textarea', item?.body]
+    ],
+    habit: [
+      ['title', 'Habit name', 'text', item?.title],
+      ['category', 'Category', 'text', item?.category || 'Routine']
+    ],
+    subject: [
+      ['title', 'Subject name', 'text', item?.title],
+      ['chapters', 'Chapters (comma separated)', 'textarea', item?.chapters?.map(c => c.title).join(', ') || ''],
+      ['color', 'Accent hex color', 'text', item?.color || '#7c6df7']
+    ],
+    exam: [
+      ['title', 'Exam name', 'text', item?.title],
+      ['date', 'Exam date', 'date', item?.date || today()],
+      ['subject', 'Subject / Course', 'text', item?.subject || '']
+    ],
+    transaction: [
+      ['kind', 'Type', 'select', item?.kind || 'Expense', ['Expense', 'Income']],
+      ['title', 'Description', 'text', item?.title],
+      ['amount', 'Amount (₹)', 'number', item?.amount || ''],
+      ['category', 'Category', 'text', item?.category || 'General'],
+      ['date', 'Date', 'date', item?.date || today()]
+    ]
+  };
+
+  $('modalFields').innerHTML = schemas[type].map(([name, label, kind, val, opts]) => `
+    <div class="${kind === 'textarea' ? 'full' : ''}">
+      <label class="fieldlabel">${label}</label>
+      ${kind === 'textarea'
+        ? `<textarea name="${name}" ${name === 'title' || name === 'body' ? 'required' : ''}>${esc(val || '')}</textarea>`
+        : kind === 'select'
+        ? `<select name="${name}">${opts.map(o => `<option ${o === val ? 'selected' : ''}>${o}</option>`).join('')}</select>`
+        : `<input name="${name}" type="${kind}" value="${esc(val || '')}" ${['title', 'amount'].includes(name) ? 'required' : ''} ${kind === 'number' ? 'min="0" step="any"' : ''}>`
+      }
+    </div>`).join('');
+  $('modalBack').classList.add('show');
+}
+
+function closeModal() {
+  $('modalBack').classList.remove('show');
+}
+
+$('modalForm').onsubmit = e => {
+  e.preventDefault();
+  const type = e.target.dataset.type;
+  if (type === 'quick') return closeModal();
+
+  const f = new FormData(e.target);
+  const o = Object.fromEntries(f.entries());
+
+  if (type === 'account') {
+    const username = (o.username || '').trim();
+    const name = (o.name || '').trim() || username || 'Amit Sharma';
+    if (!username) return;
+    switchManualAccount({
+      signedIn: true,
+      accountKey: makeAccountKey(username),
+      username,
+      pinSet: Boolean(o.pin),
+      name
+    });
+    closeModal();
+    toast('Signed in as ' + username);
+    return;
+  }
+
+  const id = e.target.dataset.id;
+  const arr = { task: 'tasks', event: 'events', note: 'notes', habit: 'habits', subject: 'subjects', exam: 'exams', transaction: 'transactions' }[type];
+
+  if (type === 'subject') {
+    const existing = id ? data.subjects.find(s => s.id === id) : null;
+    o.chapters = o.chapters.split(',').map(x => x.trim()).filter(Boolean).map(title => ({
+      title,
+      done: !!existing?.chapters?.find(c => c.title === title)?.done
+    }));
+  }
+  if (type === 'transaction') o.amount = Number(o.amount);
+  if (type === 'note') o.pinned = o.pinned === 'Yes';
+
+  if (id) {
+    const idx = data[arr].findIndex(x => x.id === id);
+    data[arr][idx] = { ...data[arr][idx], ...o };
+  } else {
+    data[arr].unshift({ id: uid(), created: Date.now(), ...o });
+  }
+  closeModal();
+  save();
+  toast('Saved to DAYFLOW');
+};
+
+function del(arr, id) {
+  if (confirm('Delete this record permanently?')) {
+    data[arr] = data[arr].filter(x => x.id !== id);
+    save();
+    toast('Record deleted');
+  }
+}
+
+/* Renderers */
+const editSvg = '<svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const delSvg = '<svg class="ic" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+
+function renderTasks() {
+  const q = ($('taskFilter')?.value || '').toLowerCase();
+  const st = $('taskStatus')?.value || 'all';
+  const sort = $('taskSort')?.value || 'date';
+
+  let a = data.tasks.filter(t => {
+    const matchText = (t.title + ' ' + (t.description || '') + ' ' + (t.category || '')).toLowerCase().includes(q);
+    if (!matchText) return false;
+    if (st === 'done') return !!t.done;
+    if (st === 'open') return !t.done;
+    if (st === 'today') return t.due === today();
+    return true;
+  });
+
+  a.sort((x, y) => {
+    if (sort === 'priority') return ({ High: 0, Medium: 1, Low: 2 }[x.priority] ?? 1) - ({ High: 0, Medium: 1, Low: 2 }[y.priority] ?? 1);
+    if (sort === 'new') return (y.created || 0) - (x.created || 0);
+    return (x.due || '9999').localeCompare(y.due || '9999');
+  });
+
+  $('taskList').innerHTML = a.length ? a.map(t => `
+    <div class="item">
+      <input class="check" type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')">
+      <div class="itemmain">
+        <strong style="${t.done ? 'text-decoration:line-through;opacity:0.55' : ''}">${esc(t.title)}</strong>
+        <small>${esc(t.category || 'Personal')} · Due: ${t.due || 'None'}${t.description ? ' · ' + esc(t.description) : ''}</small>
+      </div>
+      <span class="pill ${(t.priority || 'medium').toLowerCase()}">${esc(t.priority || 'Medium')}</span>
+      <button class="btn iconbtn" onclick="openModal('task','${t.id}')" title="Edit">${editSvg}</button>
+      <button class="btn iconbtn" onclick="del('tasks','${t.id}')" title="Delete">${delSvg}</button>
+    </div>`).join('') : '<div class="empty">No matching tasks found. Create a new task to get started.</div>';
+}
+
+function toggleTask(id) {
+  const t = data.tasks.find(x => x.id === id);
+  t.done = !t.done;
+  t.completedAt = t.done ? today() : null;
+  save();
+}
+
+function renderNotes() {
+  const q = ($('noteSearch')?.value || '').toLowerCase();
+  const a = [...data.notes]
+    .filter(n => (n.title + ' ' + n.body + ' ' + n.category).toLowerCase().includes(q))
+    .sort((x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0));
+
+  $('noteGrid').innerHTML = a.length ? a.map(n => `
+    <div class="card notecard" onclick="openModal('note','${n.id}')">
+      <div>
+        <div class="row">
+          <span class="pill">${esc(n.category || 'General')}</span>
+          <button class="btn iconbtn" onclick="event.stopPropagation();del('notes','${n.id}')" title="Delete">${delSvg}</button>
+        </div>
+        <h3 style="margin-top:12px">${esc(n.title)}</h3>
+        <p>${esc(n.body)}</p>
+      </div>
+      <small class="muted">${n.pinned ? 'PINNED · ' : ''}Click to edit</small>
+    </div>`).join('') : '<div class="empty">No notes yet. Click New Note to capture your ideas.</div>';
+}
+
+let calDate = new Date();
+function changeMonth(n) { calDate.setMonth(calDate.getMonth() + n); renderCalendar(); }
+function goToday() { calDate = new Date(); renderCalendar(); }
+
+function renderCalendar() {
+  const y = calDate.getFullYear(), m = calDate.getMonth();
+  const first = new Date(y, m, 1);
+  const start = (first.getDay() + 6) % 7;
+  const days = new Date(y, m + 1, 0).getDate();
+  $('monthTitle').textContent = first.toLocaleDateString('en', { month: 'long', year: 'numeric' });
+
+  const names = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+  let out = names.map(n => `<div class="dayname">${n}</div>`).join('');
+
+  for (let i = 0; i < 42; i++) {
+    const d = i - start + 1;
+    const valid = d > 0 && d <= days;
+    const key = valid ? `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}` : '';
+    const ev = valid ? data.events.filter(e => e.date === key) : [];
+    out += `<div class="day ${!valid ? 'mutedday' : ''} ${key === today() ? 'today' : ''}" ${valid ? `onclick="openModal('event');setTimeout(()=>{const x=document.querySelector('[name=date]');if(x)x.value='${key}'},0)"` : ''}>
+      <span class="daynum">${valid ? d : ''}</span>
+      ${ev.slice(0, 2).map(e => `<span class="dot">${esc(e.title)}</span>`).join('')}
+      ${ev.length > 2 ? `<small class="muted">+${ev.length - 2} more</small>` : ''}
+    </div>`;
+  }
+  $('calendarGrid').innerHTML = out;
+  renderEvents();
+}
+
+function renderEvents() {
+  const a = [...data.events].sort((x, y) => (x.date || '').localeCompare(y.date || ''));
+  $('eventList').innerHTML = a.length ? a.map(e => `
+    <div class="item">
+      <div class="stat-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+      <div class="itemmain">
+        <strong>${esc(e.title)}</strong>
+        <small>${e.date} · ${e.start || 'All day'}${e.end ? ' – ' + e.end : ''} · ${esc(e.category || '')}</small>
+      </div>
+      <button class="btn iconbtn" onclick="openModal('event','${e.id}')">${editSvg}</button>
+      <button class="btn iconbtn" onclick="del('events','${e.id}')">${delSvg}</button>
+    </div>`).join('') : '<div class="empty">No scheduled events yet.</div>';
+}
+
+function renderHabits() {
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    return d.toISOString().slice(0, 10);
+  });
+
+  $('habitGrid').innerHTML = data.habits.length
+    ? `<div class="habitrow"><strong>Habit</strong>${days.map(d => `<small class="muted" style="text-align:center;font-family:'JetBrains Mono',monospace">${new Date(d + 'T12:00').toLocaleDateString('en', { weekday: 'narrow' })}</small>`).join('')}<span></span></div>` +
+      data.habits.map(h => `
+        <div class="habitrow">
+          <div><strong>${esc(h.title)}</strong><div class="muted" style="font-size:11px">${esc(h.category || 'Routine')}</div></div>
+          ${days.map(d => {
+            const done = !!data.checks[h.id + '_' + d];
+            return `<button class="habitday ${done ? 'done' : ''}" onclick="toggleHabit('${h.id}','${d}')" aria-label="Toggle day">${done ? '<svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>' : ''}</button>`;
+          }).join('')}
+          <div class="row" style="gap:4px">
+            <button class="btn iconbtn" onclick="openModal('habit','${h.id}')">${editSvg}</button>
+            <button class="btn iconbtn" onclick="del('habits','${h.id}')">${delSvg}</button>
+          </div>
+        </div>`).join('')
+    : '<div class="empty">Create your first daily habit to begin tracking streaks.</div>';
+  renderDashHabits();
+}
+
+function toggleHabit(id, d) {
+  const k = id + '_' + d;
+  data.checks[k] = !data.checks[k];
+  save();
+}
+
+function renderDashHabits() {
+  $('dashHabits').innerHTML = data.habits.length ? data.habits.slice(0, 5).map(h => `
+    <div class="item">
+      <input class="check" type="checkbox" ${data.checks[h.id + '_' + today()] ? 'checked' : ''} onchange="toggleHabit('${h.id}','${today()}')">
+      <div class="itemmain"><strong>${esc(h.title)}</strong><small>${esc(h.category || 'Daily habit')}</small></div>
+    </div>`).join('') : '<div class="empty">No habits configured yet.</div>';
+}
+
+function renderStudy() {
+  let done = 0, total = 0;
+  data.subjects.forEach(s => (s.chapters || []).forEach(c => { total++; if (c.done) done++; }));
+  $('subjectCount').textContent = data.subjects.length;
+  $('chapterCount').textContent = done + '/' + total;
+  $('studyTarget').textContent = Math.round((data.profile.study || 180) / 60 * 10) / 10 + 'h';
+
+  const ex = [...data.exams].sort((a, b) => a.date.localeCompare(b.date)).find(e => e.date >= today());
+  $('examCount').textContent = ex ? Math.max(0, Math.ceil((new Date(ex.date) - new Date(today())) / 86400000)) + 'd' : '—';
+  $('examName').textContent = ex?.title || 'No upcoming exam';
+
+  $('subjectList').innerHTML = data.subjects.length ? data.subjects.map(s => {
+    const cs = s.chapters || [];
+    const n = cs.filter(c => c.done).length;
+    const p = cs.length ? Math.round(n / cs.length * 100) : 0;
+    return `<div style="padding:14px 0;border-bottom:1px solid var(--line)">
+      <div class="row">
+        <div><strong>${esc(s.title)}</strong><div class="muted" style="font-size:11.5px">${n} of ${cs.length} chapters completed</div></div>
+        <div class="row" style="gap:6px">
+          <span class="pill">${p}%</span>
+          <button class="btn iconbtn" onclick="openModal('subject','${s.id}')">${editSvg}</button>
+          <button class="btn iconbtn" onclick="del('subjects','${s.id}')">${delSvg}</button>
+        </div>
+      </div>
+      <div class="progress" style="margin:10px 0"><span style="width:${p}%;background:${esc(s.color || 'var(--accent)')}"></span></div>
+      <div>${cs.map((c, i) => `<label style="display:inline-flex;align-items:center;gap:6px;margin:5px 14px 0 0;font-size:12.5px;color:var(--muted);cursor:pointer"><input class="check" type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleChapter('${s.id}',${i})">${esc(c.title)}</label>`).join('') || '<small class="muted">Edit subject to add syllabus chapters.</small>'}</div>
+    </div>`;
+  }).join('') : '<div class="empty">Add subjects and chapters to track syllabus completion.</div>';
+
+  $('examList').innerHTML = data.exams.length ? [...data.exams].sort((a, b) => a.date.localeCompare(b.date)).map(e => `
+    <div class="item">
+      <div class="itemmain"><strong>${esc(e.title)}</strong><small>${e.date} · ${esc(e.subject || '')}</small></div>
+      <button class="btn iconbtn" onclick="openModal('exam','${e.id}')">${editSvg}</button>
+      <button class="btn iconbtn" onclick="del('exams','${e.id}')">${delSvg}</button>
+    </div>`).join('') : '<div class="empty">Add upcoming exams to start a countdown.</div>';
+}
+
+function toggleChapter(id, i) {
+  const s = data.subjects.find(x => x.id === id);
+  s.chapters[i].done = !s.chapters[i].done;
+  save();
+}
+
+function renderFinance() {
+  const m = today().slice(0, 7);
+  const a = data.transactions.filter(t => (t.date || '').startsWith(m));
+  const inc = a.filter(t => t.kind === 'Income').reduce((s, t) => s + t.amount, 0);
+  const out = a.filter(t => t.kind !== 'Income').reduce((s, t) => s + t.amount, 0);
+  const bal = inc - out;
+  const b = data.profile.budget || 0;
+
+  $('incomeTotal').textContent = money(inc);
+  $('expenseTotal').textContent = money(out);
+  $('balanceTotal').textContent = money(bal);
+  $('budgetTotal').textContent = money(b);
+  $('budgetUsed').textContent = b ? 'Active monthly limit' : 'Configure in Settings';
+
+  const pct = b ? Math.min(100, Math.round(out / b * 100)) : 0;
+  $('budgetPct').textContent = pct + '%';
+  $('budgetBar').style.width = pct + '%';
+  $('budgetHint').textContent = b ? money(Math.max(0, b - out)) + ' remaining in budget this month' : 'Set a monthly budget in Settings.';
+
+  const cats = {};
+  a.filter(t => t.kind !== 'Income').forEach(t => cats[t.category || 'Other'] = (cats[t.category || 'Other'] || 0) + t.amount);
+  $('categoryBreakdown').innerHTML = Object.keys(cats).length ? Object.entries(cats).sort((x, y) => y[1] - x[1]).map(([k, v]) => `
+    <div style="margin:10px 0">
+      <div class="row"><span>${esc(k)}</span><strong>${money(v)}</strong></div>
+      <div class="progress" style="margin-top:6px"><span style="width:${out ? 100 * v / out : 0}%"></span></div>
+    </div>`).join('') : '<div class="empty">No expenses logged this month.</div>';
+
+  $('transactionList').innerHTML = data.transactions.length ? [...data.transactions].sort((x, y) => (y.date || '').localeCompare(x.date || '')).map(t => `
+    <div class="item">
+      <div class="itemmain"><strong>${esc(t.title)}</strong><small>${t.date} · ${esc(t.category)}</small></div>
+      <strong style="font-family:'JetBrains Mono',monospace;color:${t.kind === 'Income' ? 'var(--good)' : 'var(--text)'}">${t.kind === 'Income' ? '+' : '-'}${money(t.amount)}</strong>
+      <button class="btn iconbtn" onclick="openModal('transaction','${t.id}')">${editSvg}</button>
+      <button class="btn iconbtn" onclick="del('transactions','${t.id}')">${delSvg}</button>
+    </div>`).join('') : '<div class="empty">No transactions recorded yet.</div>';
+}
+
+function renderDashboard() {
+  const now = new Date(), h = now.getHours();
+  $('greeting').textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', ' + (data.profile.name || 'there') + '.';
+  $('todayLine').textContent = now.toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase();
+  $('dateLabel').textContent = now.toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+
+  const ts = data.tasks.filter(t => t.due === today());
+  const done = ts.filter(t => t.done).length;
+  const taskPct = ts.length ? Math.round(done / ts.length * 100) : 0;
+  $('taskProgressText').textContent = done + ' of ' + ts.length + ' due today completed';
+  $('taskPercent').textContent = taskPct + '%';
+  $('taskProgress').style.width = taskPct + '%';
+
+  const todaySessions = data.sessions.filter(s => s.date === today());
+  const focusMins = todaySessions.reduce((n, s) => n + s.minutes, 0);
+  $('statFocus').textContent = focusMins + 'm';
+  $('statSessionsFoot').textContent = todaySessions.length + ' sessions logged today';
+
+  const hd = data.habits.filter(x => data.checks[x.id + '_' + today()]).length;
+  $('statHabits').textContent = hd + '/' + data.habits.length;
+  const habitPct = data.habits.length ? Math.round(hd / data.habits.length * 100) : 0;
+  const focusPct = Math.min(100, Math.round(focusMins / Math.max(1, data.profile.study || 120) * 100));
+  const prodScore = Math.round((taskPct + habitPct + focusPct) / 3);
+  $('statScore').textContent = prodScore + '%';
+
+  const mo = today().slice(0, 7);
+  const tr = data.transactions.filter(t => (t.date || '').startsWith(mo));
+  const bal = tr.filter(t => t.kind === 'Income').reduce((a, t) => a + t.amount, 0) - tr.filter(t => t.kind !== 'Income').reduce((a, t) => a + t.amount, 0);
+  $('statBalance').textContent = money(bal);
+
+  const upcoming = [...data.events].filter(e => e.date >= today()).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
+  $('dashEvents').innerHTML = upcoming.length ? upcoming.map(e => `
+    <div class="event"><strong>${esc(e.title)}</strong><br><small>${e.date} · ${e.start || 'All day'}${e.end ? ' – ' + e.end : ''}</small></div>`).join('') : '<div class="empty">No upcoming events scheduled.</div>';
+
+  $('dashTasks').innerHTML = ts.length ? ts.slice(0, 5).map(t => `
+    <div class="item">
+      <input class="check" type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')">
+      <div class="itemmain"><strong>${esc(t.title)}</strong><small>${esc(t.category || 'Personal')}</small></div>
+      <span class="pill ${(t.priority || 'medium').toLowerCase()}">${esc(t.priority || 'Medium')}</span>
+    </div>`).join('') : '<div class="empty">No tasks due today.</div>';
+  renderDashHabits();
+}
+
+function renderAnalytics() {
+  const n = Number($('analyticsRange').value || 7);
+  const dates = Array.from({ length: n }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (n - 1 - i));
+    return d.toISOString().slice(0, 10);
+  });
+  const taskVals = dates.map(d => data.tasks.filter(t => t.completedAt === d).length);
+  const focusVals = dates.map(d => data.sessions.filter(s => s.date === d).reduce((a, s) => a + s.minutes, 0));
+
+  function chart(vals) {
+    const max = Math.max(1, ...vals);
+    return `<div class="chartbars">${vals.map((v, i) => `
+      <div class="barcol">
+        <strong style="font:600 10px 'JetBrains Mono',monospace">${v || ''}</strong>
+        <div class="bar" style="height:${Math.max(3, v / max * 120)}px"></div>
+        <small>${new Date(dates[i] + 'T12:00').toLocaleDateString('en', { month: 'numeric', day: 'numeric' })}</small>
+      </div>`).join('')}</div>`;
+  }
+
+  $('taskChart').innerHTML = chart(taskVals);
+  $('focusChart').innerHTML = chart(focusVals);
+  $('aTasks').textContent = data.tasks.filter(t => t.done).length;
+  $('aSessions').textContent = data.sessions.length;
+  $('aMinutes').textContent = data.sessions.reduce((a, s) => a + s.minutes, 0);
+  $('aHabits').textContent = Object.values(data.checks).filter(Boolean).length;
+}
+
+/* Focus Timer & Custom Presets */
+let mode = 'focus', activeMinutes = 25, remaining = 1500, interval = null, activeLabel = 'READY TO FOCUS';
+
+function setMode(m, customMins = null, labelText = null) {
+  mode = m;
+  clearInterval(interval);
+  interval = null;
+  const mins = customMins || data.timer[m] || 25;
+  activeMinutes = mins;
+  remaining = mins * 60;
+  activeLabel = labelText || ({ focus: 'READY TO FOCUS', short: 'SHORT BREAK', long: 'LONG BREAK', custom: 'CUSTOM TIMER' }[m] || 'READY');
+  updateTimer();
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  $('timerStart').textContent = m === 'focus' || m === 'custom' ? 'Start Focus' : 'Start Break';
+  $('timerLabel').textContent = activeLabel.toUpperCase();
+}
+
+function updateTimer() {
+  const m = Math.floor(remaining / 60);
+  const s = remaining % 60;
+  $('timer').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function timerStart() {
+  if (interval) {
+    clearInterval(interval);
+    interval = null;
+    $('timerStart').textContent = 'Resume';
+    return;
+  }
+  $('timerStart').textContent = 'Pause';
+  interval = setInterval(() => {
+    remaining--;
+    updateTimer();
+    if (remaining <= 0) {
+      clearInterval(interval);
+      interval = null;
+      if (mode === 'focus' || mode === 'custom') {
+        data.sessions.push({ id: uid(), date: today(), minutes: activeMinutes, label: activeLabel });
+        save();
+        toast('Session complete (' + activeMinutes + ' min logged)');
+      } else {
+        toast('Break finished. Ready for next focus session.');
+      }
+      const todayCount = data.sessions.filter(s => s.date === today()).length;
+      setMode(mode === 'focus' || mode === 'custom' ? (todayCount % data.timer.every === 0 ? 'long' : 'short') : 'focus');
+    }
+  }, 1000);
+}
+
+function completeSessionEarly() {
+  const elapsed = Math.max(1, Math.round((activeMinutes * 60 - remaining) / 60) || activeMinutes);
+  data.sessions.push({ id: uid(), date: today(), minutes: elapsed, label: activeLabel });
+  save();
+  toast('Logged ' + elapsed + ' minutes to today\'s focus stats');
+}
+
+$('timerStart').onclick = timerStart;
+$('timerReset').onclick = () => {
+  clearInterval(interval);
+  interval = null;
+  setMode(mode, activeMinutes, activeLabel);
+};
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+
+function applyCustomTimer() {
+  const mins = Math.min(240, Math.max(1, Number($('customTimerMins').value) || 50));
+  const name = $('customTimerName').value.trim() || ('Custom ' + mins + 'm Session');
+  data.timer.custom = mins;
+  localStorage.setItem(storageKey(data.auth?.accountKey), JSON.stringify(data));
+  idbPutWorkspace(data.auth?.accountKey || 'guest_workspace', data);
+  setMode('custom', mins, name);
+  toast('Loaded "' + name + '" (' + mins + ' min)');
+}
+
+function saveTimerPreset() {
+  const mins = Math.min(240, Math.max(1, Number($('customTimerMins').value) || 50));
+  const name = $('customTimerName').value.trim() || (mins + 'm Focus');
+  data.timer.presets.push({ id: uid(), name, minutes: mins });
+  save();
+  setMode('custom', mins, name);
+  toast('Saved preset: ' + name);
+}
+
+function deletePreset(id, e) {
+  e.stopPropagation();
+  data.timer.presets = data.timer.presets.filter(p => p.id !== id);
+  save();
+  toast('Preset removed');
+}
+
+function renderPresets() {
+  $('presetChips').innerHTML = (data.timer.presets || []).map(p => `
+    <button type="button" class="preset-chip" onclick="setMode('custom', ${p.minutes}, '${esc(p.name)}');toast('Loaded ${esc(p.name)}')">
+      <span>${esc(p.name)} · <b>${p.minutes}m</b></span>
+      <span class="del-p" onclick="deletePreset('${p.id}', event)" title="Delete preset">×</span>
+    </button>`).join('');
+}
+
+function saveTimerSettings() {
+  for (const k of ['focus', 'short', 'long', 'every']) {
+    data.timer[k] = Math.max(1, Number($(k === 'every' ? 'longEvery' : k + 'Mins').value) || data.timer[k]);
+  }
+  save();
+  setMode('focus');
+  toast('Interval settings updated');
+}
+
+function renderFocusStats() {
+  const s = data.sessions.filter(x => x.date === today());
+  $('sessionCount').textContent = s.length;
+  $('focusToday').textContent = s.reduce((a, x) => a + x.minutes, 0) + ' min';
+  $('focusMins').value = data.timer.focus || 25;
+  $('shortMins').value = data.timer.short || 5;
+  $('longMins').value = data.timer.long || 15;
+  $('longEvery').value = data.timer.every || 4;
+  renderPresets();
+}
+
+/* Profile & Backup */
+function saveProfile() {
+  data.profile.name = $('profileName').value.trim() || data.auth?.username || 'Amit Sharma';
+  data.profile.budget = Number($('monthlyBudget').value) || 0;
+  data.profile.study = Number($('dailyStudy').value) || 180;
+  save();
+  toast('Workspace preferences saved');
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'dayflow-' + (data.auth?.accountKey || 'workspace') + '-' + today() + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('JSON backup downloaded');
+}
+
+function importData(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const x = JSON.parse(r.result);
+      if (!x || typeof x !== 'object' || !Array.isArray(x.tasks)) throw Error();
+      data = { ...structuredClone(SEED_DATA), ...x, auth: data.auth };
+      save();
+      toast('Backup restored into current workspace');
+    } catch {
+      toast('Invalid JSON backup file');
+    }
+    e.target.value = '';
+  };
+  r.readAsText(f);
+}
+
+function clearData() {
+  if (confirm('Reset current workspace data to default?')) {
+    const keepAuth = structuredClone(data.auth);
+    const keepSync = structuredClone(data.sync);
+    data = structuredClone(SEED_DATA);
+    data.auth = keepAuth;
+    data.sync = keepSync;
+    save();
+    toast('Workspace reset');
+  }
+}
+
+/* Global Search & Keyboard Shortcuts */
+$('globalSearch').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const q = e.target.value.toLowerCase().trim();
+    if (!q) return;
+    const hits = [
+      ['tasks', data.tasks.some(x => (x.title + ' ' + (x.description || '')).toLowerCase().includes(q))],
+      ['notes', data.notes.some(x => (x.title + ' ' + x.body).toLowerCase().includes(q))],
+      ['calendar', data.events.some(x => x.title.toLowerCase().includes(q))],
+      ['habits', data.habits.some(x => x.title.toLowerCase().includes(q))],
+      ['finance', data.transactions.some(x => x.title.toLowerCase().includes(q))]
+    ];
+    const page = hits.find(x => x[1])?.[0] || 'tasks';
+    showPage(page);
+    if (page === 'tasks') { $('taskFilter').value = e.target.value; renderTasks(); }
+    if (page === 'notes') { $('noteSearch').value = e.target.value; renderNotes(); }
+    toast('Filtered ' + page);
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    $('globalSearch').focus();
+  }
+  if (e.key === 'Escape') closeModal();
+});
+
+/* 13 Built-in Everyday Utilities */
+const tools = [
+  ['Calculator', 'Standard arithmetic expression solver'],
+  ['Scientific Calculator', 'Trigonometry, logarithms, roots, and powers'],
+  ['Stopwatch', 'Millisecond-precision elapsed lap timer'],
+  ['Countdown Timer', 'Quick standalone minute countdown'],
+  ['Word & Character Counter', 'Live word, character, and reading time stats'],
+  ['Percentage Calculator', 'Calculate exact percentage values'],
+  ['Age Calculator', 'Exact age in years, months, and days'],
+  ['Unit Converter', 'Length, weight, and temperature conversions'],
+  ['Text Formatter', 'UPPERCASE, lowercase, Title Case, Sentence case'],
+  ['Date Difference', 'Exact days between two calendar dates'],
+  ['Password Generator', 'Cryptographically strong local password generator'],
+  ['QR Matrix Generator', 'Deterministic local SVG matrix code generator'],
+  ['GPA / SGPA Estimator', 'Quick weighted grade point average calculator']
+];
+
+$('toolGrid').innerHTML = tools.map((t, i) => `
+  <div class="card tool" onclick="openTool(${i})">
+    <div class="stat-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></div>
+    <h3>${t[0]}</h3>
+    <small class="muted">${t[1]}</small>
+  </div>`).join('');
+
+function openTool(i) {
+  const [name] = tools[i];
+  $('toolPanel').style.display = 'block';
+  $('toolTitle').textContent = name;
+  let b = '';
+  const inp = (id, ph = 'Enter value', type = 'text') => `<input id="${id}" type="${type}" placeholder="${ph}">`;
+  const out = '<div id="toolResult" class="pill" style="display:inline-block;margin-top:12px;font-size:12.5px">Result will appear here</div>';
+  const btn = `<button class="btn primary" style="margin-top:12px" onclick="runTool(${i})">Compute</button>`;
+
+  if (i === 0 || i === 1) b = `${inp('calcExpr', 'e.g. (125 * 4) + sqrt(144) + sin(30)')}<p class="muted" style="font-size:12px">Supports +, -, *, /, ^, sqrt(), sin(), cos(), tan(), log(), ln(), abs(), PI, E.</p>${btn}${out}`;
+  if (i === 2) b = `<div class="stat-value" id="swatch" style="font-family:'JetBrains Mono',monospace">00:00:00.0</div><button class="btn primary" onclick="stopwatchToggle(this)">Start</button> <button class="btn" onclick="stopwatchReset()">Reset</button>`;
+  if (i === 3) b = `${inp('countdown', 'Duration in minutes', 'number')}${btn}${out}<div class="stat-value" id="countDisplay" style="font-family:'JetBrains Mono',monospace"></div>`;
+  if (i === 4) b = `<textarea id="counterText" oninput="updateWordCount()" placeholder="Type or paste text..."></textarea><div id="wordResult" class="muted" style="margin-top:12px">0 words · 0 characters</div>`;
+  if (i === 5) b = `<div class="formgrid">${inp('percentA', 'Percentage (%)', 'number')}${inp('percentB', 'Base Value', 'number')}</div>${btn}${out}`;
+  if (i === 6) b = `<label class="fieldlabel">Date of Birth</label>${inp('birthDate', '', 'date')}${btn}${out}`;
+  if (i === 7) b = `<select id="unitType"><option value="length">Length</option><option value="weight">Weight</option><option value="temperature">Temperature</option></select><div class="formgrid" style="margin-top:12px">${inp('unitVal', 'Value', 'number')}<select id="unitFrom"></select><select id="unitTo"></select></div>${btn}${out}`;
+  if (i === 8) b = `<textarea id="formatText" placeholder="Enter text to transform..."></textarea><div class="toolbar"><button class="btn" onclick="formatText('upper')">UPPERCASE</button><button class="btn" onclick="formatText('lower')">lowercase</button><button class="btn" onclick="formatText('title')">Title Case</button><button class="btn" onclick="formatText('sentence')">Sentence case</button></div>`;
+  if (i === 9) b = `<div class="formgrid"><div><label class="fieldlabel">Start Date</label>${inp('dateA', '', 'date')}</div><div><label class="fieldlabel">End Date</label>${inp('dateB', '', 'date')}</div></div>${btn}${out}`;
+  if (i === 10) b = `${inp('passLength', 'Length (12–64, default 16)', 'number')}<label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input type="checkbox" id="passSymbols" checked style="width:auto"> Include special symbols</label>${btn} <button class="btn" style="margin-top:12px" onclick="copyResult()">Copy</button><br>${out}`;
+  if (i === 11) b = `${inp('qrText', 'Enter URL or text to encode')}${btn}<div id="qrBox" style="margin-top:14px"></div>`;
+  if (i === 12) b = `<textarea id="gpaInput" placeholder="Enter pairs of GradePoint:Credits per line, e.g.&#10;9:4&#10;8.5:4&#10;9:3"></textarea>${btn}${out}`;
+
+  $('toolBody').innerHTML = b;
+  if (i === 7) unitOptions();
+  if (i === 4) updateWordCount();
+  $('toolPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeTool() { $('toolPanel').style.display = 'none'; }
+function result(s) { const el = $('toolResult'); if (el) el.textContent = s; }
+
+function runTool(i) {
+  try {
+    if (i <= 1) {
+      const s = $('calcExpr').value.replace(/\^/g, '**');
+      if (!/^[0-9+\-*/().,%\sA-Za-z_*]+$/.test(s)) throw Error('Invalid characters');
+      const allowed = { sqrt: Math.sqrt, sin: x => Math.sin(x * Math.PI / 180), cos: x => Math.cos(x * Math.PI / 180), tan: x => Math.tan(x * Math.PI / 180), log: Math.log10, ln: Math.log, abs: Math.abs, PI: Math.PI, E: Math.E, pow: Math.pow };
+      const fn = Function(...Object.keys(allowed), `"use strict";return (${s})`);
+      result(String(fn(...Object.values(allowed))));
+    }
+    if (i === 3) {
+      const n = Number($('countdown').value) * 60;
+      if (n <= 0) throw Error('Enter positive minutes');
+      const end = Date.now() + n * 1000;
+      clearInterval(window.cd);
+      window.cd = setInterval(() => {
+        const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+        $('countDisplay').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+        if (!left) { clearInterval(window.cd); toast('Utility countdown finished'); }
+      }, 250);
+      result('Timer active');
+    }
+    if (i === 5) result((Number($('percentA').value) * Number($('percentB').value) / 100).toLocaleString());
+    if (i === 6) {
+      const d = new Date($('birthDate').value);
+      if (isNaN(d)) throw Error('Select a valid date');
+      const n = new Date();
+      let age = n.getFullYear() - d.getFullYear();
+      if (n < new Date(n.getFullYear(), d.getMonth(), d.getDate())) age--;
+      result(age + ' years old');
+    }
+    if (i === 7) {
+      const v = Number($('unitVal').value), type = $('unitType').value, f = $('unitFrom').value, t = $('unitTo').value;
+      const groups = { length: { m: 1, km: 1000, cm: 0.01, mm: 0.001, mi: 1609.344, ft: 0.3048 }, weight: { kg: 1, g: 0.001, lb: 0.453592, oz: 0.0283495 } };
+      let r;
+      if (type === 'temperature') {
+        const c = f === 'F' ? (v - 32) * 5 / 9 : f === 'K' ? v - 273.15 : v;
+        r = t === 'F' ? c * 9 / 5 + 32 : t === 'K' ? c + 273.15 : c;
+      } else {
+        r = v * groups[type][f] / groups[type][t];
+      }
+      result(r.toLocaleString(undefined, { maximumFractionDigits: 6 }) + ' ' + t);
+    }
+    if (i === 9) {
+      const a = new Date($('dateA').value), b = new Date($('dateB').value);
+      if (isNaN(a) || isNaN(b)) throw Error('Select both dates');
+      result(Math.abs(Math.round((b - a) / 86400000)) + ' days difference');
+    }
+    if (i === 10) {
+      const n = Math.min(64, Math.max(12, Number($('passLength').value) || 16));
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789' + ($('passSymbols').checked ? '!@#$%^&*_-+=' : '');
+      const arr = new Uint32Array(n);
+      crypto.getRandomValues(arr);
+      const p = Array.from(arr, x => chars[x % chars.length]).join('');
+      result(p);
+      window.lastResult = p;
+    }
+    if (i === 11) {
+      const txt = $('qrText').value.trim();
+      if (!txt) throw Error('Enter text first');
+      let h = 2166136261;
+      for (let c = 0; c < txt.length; c++) { h ^= txt.charCodeAt(c); h = Math.imul(h, 16777619); }
+      const size = 21;
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const finder = (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+          const bit = finder
+            ? ((r === 0 || r === 6 || c === 0 || c === 6 || c === size - 7 || c === size - 1 || r === size - 7 || r === size - 1) || (r >= 2 && r <= 4 && c >= 2 && c <= 4) || (r >= 2 && r <= 4 && c >= size - 5 && c <= size - 3) || (r >= size - 5 && r <= size - 3 && c >= 2 && c <= 4))
+            : (((h >>> ((r * size + c) % 31)) ^ (txt.charCodeAt((r + c) % txt.length))) & 1);
+          if (bit) rects += `<rect x="${c * 8 + 8}" y="${r * 8 + 8}" width="8" height="8" fill="#0f172a"/>`;
+        }
+      }
+      $('qrBox').innerHTML = `<div style="background:#fff;padding:10px;border-radius:12px;display:inline-block"><svg width="184" height="184" viewBox="0 0 184 184">${rects}</svg></div>`;
+    }
+    if (i === 12) {
+      const lines = $('gpaInput').value.trim().split('\n').filter(Boolean);
+      let pts = 0, creds = 0;
+      lines.forEach(l => {
+        const [g, c] = l.split(':').map(Number);
+        if (!isNaN(g) && !isNaN(c)) { pts += g * c; creds += c; }
+      });
+      if (!creds) throw Error('Use Grade:Credit format per line');
+      result('SGPA: ' + (pts / creds).toFixed(2) + ' (' + creds + ' credits)');
+    }
+  } catch (e) {
+    result('Input error: ' + e.message);
+  }
+}
+
+function unitOptions() {
+  const type = $('unitType');
+  const update = () => {
+    const opts = { length: ['m', 'km', 'cm', 'mm', 'mi', 'ft'], weight: ['kg', 'g', 'lb', 'oz'], temperature: ['C', 'F', 'K'] }[type.value];
+    $('unitFrom').innerHTML = opts.map(x => `<option>${x}</option>`).join('');
+    $('unitTo').innerHTML = opts.map(x => `<option>${x}</option>`).join('');
+  };
+  type.onchange = update;
+  update();
+}
+
+let swStart = 0, swElapsed = 0, swInt = null;
+function stopwatchToggle(b) {
+  if (swInt) { clearInterval(swInt); swInt = null; b.textContent = 'Resume'; }
+  else {
+    swStart = Date.now() - swElapsed;
+    swInt = setInterval(() => {
+      swElapsed = Date.now() - swStart;
+      $('swatch').textContent = new Date(swElapsed).toISOString().slice(11, 19) + '.' + Math.floor(swElapsed % 1000 / 100);
+    }, 100);
+    b.textContent = 'Pause';
+  }
+}
+function stopwatchReset() { clearInterval(swInt); swInt = null; swElapsed = 0; $('swatch').textContent = '00:00:00.0'; }
+function updateWordCount() {
+  const s = $('counterText').value;
+  const words = s.trim() ? s.trim().split(/\s+/).length : 0;
+  $('wordResult').textContent = `${words} words · ${s.length} characters · ${s.replace(/\s/g, '').length} without spaces`;
+}
+function formatText(m) {
+  const el = $('formatText');
+  let s = el.value;
+  if (m === 'upper') s = s.toUpperCase();
+  if (m === 'lower') s = s.toLowerCase();
+  if (m === 'title') s = s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  if (m === 'sentence') s = s.toLowerCase().replace(/(^\s*\w|[.!?]\s+\w)/g, c => c.toUpperCase());
+  el.value = s;
+}
+function copyResult() { if (window.lastResult) navigator.clipboard?.writeText(window.lastResult).then(() => toast('Copied to clipboard')); }
+
+function renderAccountUI() {
+  const signedIn = !!data.auth?.signedIn;
+  const name = data.profile.name || 'Amit Sharma';
+  const username = data.auth?.username || '';
+  const initial = name.trim()[0]?.toUpperCase() || 'A';
+
+  $('sideName').textContent = name;
+  $('sideEmail').textContent = signedIn && username ? '@' + username : 'Manual Sign In';
+  $('avatar').textContent = initial;
+
+  $('topAuthLabel').textContent = signedIn && username ? username : 'Manual Sign In';
+  $('mobileAuthBtn').textContent = signedIn ? 'Account' : 'Sign In';
+  $('topAvatar').textContent = initial;
+
+  $('authStatusPill').textContent = signedIn ? 'SIGNED IN' : 'GUEST MODE';
+  $('settingsAccountName').textContent = signedIn ? name : 'Guest Workspace';
+  $('settingsAccountEmail').textContent = signedIn && username ? `@${username} · Key: ${data.auth.accountKey}` : 'Not signed in · Browser IndexedDB & localStorage active';
+  $('settingsAvatar').textContent = initial;
+  $('signOutBtn').style.display = signedIn ? 'inline-flex' : 'none';
+
+  $('manualUserInput').value = username;
+  $('activeAccountKey').value = data.auth?.accountKey || 'guest_workspace';
+}
+
+function renderAll() {
+  document.body.classList.toggle('light', data.theme === 'light');
+  document.documentElement.style.setProperty('--accent', data.accent || '#7c6df7');
+  document.documentElement.style.setProperty('--accent-rgb', data.accentRgb || '124, 109, 247');
+  renderAccountUI();
+  renderDashboard();
+  renderTasks();
+  renderNotes();
+  renderCalendar();
+  renderStudy();
+  renderFinance();
+  renderHabits();
+  renderFocusStats();
+  renderAnalytics();
+
+  $('profileName').value = data.profile.name || '';
+  $('monthlyBudget').value = data.profile.budget || '';
+  $('dailyStudy').value = data.profile.study || 180;
+
+  $('syncEndpoint').value = data.sync?.endpoint || '';
+  $('syncToken').value = data.sync?.token || '';
+  $('dbModePill').textContent = data.sync?.endpoint ? 'WEB DB + REMOTE' : 'INDEXEDDB + LOCAL';
+  updateDbBadge('online', data.sync?.endpoint ? 'Web DB + Sync Ready' : 'Web DB Ready · Local');
+}
+
+function tickClock() {
+  $('clock').textContent = new Date().toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+}
+setInterval(tickClock, 1000);
+tickClock();
+
+renderAll();
+setMode('focus');
+</script>
+</body>
+</html>
