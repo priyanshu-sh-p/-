@@ -39,7 +39,7 @@
   --shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; overflow-x: hidden; }
 body {
   background:
@@ -472,7 +472,7 @@ h3 { font: 700 14px 'Manrope', sans-serif; margin: 0 0 6px; }
       <div class="navlabel">INSIGHTS & TOOLS</div>
       <button data-page="utilities"><svg class="ic" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span class="lbl">Utilities</span></button>
       <button data-page="analytics"><svg class="ic" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span class="lbl">Analytics</span></button>
-      <button data-page="settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl">Settings</span></button>
+      <button data-page="settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1-2.83-2.83l.06.06a1.65 1.65 0 0 0 .33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl">Settings</span></button>
     </nav>
 
     <div class="sidebottom">
@@ -774,7 +774,7 @@ h3 { font: 700 14px 'Manrope', sans-serif; margin: 0 0 6px; }
     <!-- UTILITIES -->
     <section class="section" id="utilities">
       <div class="pagehead">
-        <div><div class="eyebrow">BUILT-IN TOOLKIT</div><h1>Utilities</h1><div class="sub">13 fast local everyday tools with zero external dependencies.</div></div>
+        <div><div class="eyebrow">BUILT-IN TOOLKIT</div><h1>Utilities</h1><div class="sub">14 fast local everyday tools with zero external dependencies.</div></div>
       </div>
       <div class="grid toolgrid" id="toolGrid"></div>
       <div class="card" id="toolPanel" style="display:none;margin-top:16px">
@@ -911,7 +911,7 @@ Fallback:   localStorage ("dayflow_account_*")</div>
   <svg class="ic" style="width:22px;height:22px" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
 </button>
 
-<div class="modalback" id="modalBack">
+<div class="modalback" id="modalBack" onclick="if(event.target===this)closeModal()">
   <div class="modal">
     <div class="modalhead">
       <h2 id="modalTitle">Create</h2>
@@ -1857,9 +1857,16 @@ function deletePreset(id, e) {
   toast('Preset removed');
 }
 
+function loadPresetById(id) {
+  const p = (data.timer.presets || []).find(x => x.id === id);
+  if (!p) return;
+  setMode('custom', p.minutes, p.name);
+  toast('Loaded ' + p.name);
+}
+
 function renderPresets() {
   $('presetChips').innerHTML = (data.timer.presets || []).map(p => `
-    <button type="button" class="preset-chip" onclick="setMode('custom', ${p.minutes}, '${esc(p.name)}');toast('Loaded ${esc(p.name)}')">
+    <button type="button" class="preset-chip" onclick="loadPresetById('${p.id}')">
       <span>${esc(p.name)} · <b>${p.minutes}m</b></span>
       <span class="del-p" onclick="deletePreset('${p.id}', event)" title="Delete preset">×</span>
     </button>`).join('');
@@ -1963,9 +1970,9 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeModal();
 });
 
-/* 13 Built-in Everyday Utilities */
+/* 14 Built-in Everyday Utilities */
 const tools = [
-  ['Calculator', 'Standard arithmetic expression solver'],
+  ['Calculator', 'Button keypad + math expression solver'],
   ['Scientific Calculator', 'Trigonometry, logarithms, roots, and powers'],
   ['Stopwatch', 'Millisecond-precision elapsed lap timer'],
   ['Countdown Timer', 'Quick standalone minute countdown'],
@@ -1976,8 +1983,9 @@ const tools = [
   ['Text Formatter', 'UPPERCASE, lowercase, Title Case, Sentence case'],
   ['Date Difference', 'Exact days between two calendar dates'],
   ['Password Generator', 'Cryptographically strong local password generator'],
-  ['QR Matrix Generator', 'Deterministic local SVG matrix code generator'],
-  ['GPA / SGPA Estimator', 'Quick weighted grade point average calculator']
+  ['QR Code Generator', 'Scannable QR code generator with PNG download'],
+  ['GPA / SGPA Estimator', 'Quick weighted grade point average calculator'],
+  ['Writing Pad', 'Freehand sketch & handwriting canvas with export']
 ];
 
 $('toolGrid').innerHTML = tools.map((t, i) => `
@@ -1996,7 +2004,25 @@ function openTool(i) {
   const out = '<div id="toolResult" class="pill" style="display:inline-block;margin-top:12px;font-size:12.5px">Result will appear here</div>';
   const btn = `<button class="btn primary" style="margin-top:12px" onclick="runTool(${i})">Compute</button>`;
 
-  if (i === 0 || i === 1) b = `${inp('calcExpr', 'e.g. (125 * 4) + sqrt(144) + sin(30)')}<p class="muted" style="font-size:12px">Supports +, -, *, /, ^, sqrt(), sin(), cos(), tan(), log(), ln(), abs(), PI, E.</p>${btn}${out}`;
+  if (i === 0 || i === 1) {
+    const keypad = ['7','8','9','/','sin','4','5','6','*','cos','1','2','3','-','sqrt','0','.','=','+','^','(',')','C','⌫','log'];
+    b = `
+      <div class="formgrid">
+        <div class="full">
+          <label class="fieldlabel">Expression / Typed Formula</label>
+          ${inp('calcExpr', 'e.g. (125 * 4) + sqrt(144) + sin(30)')}
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-start;gap:10px;margin-top:12px">
+        <button class="btn primary" onclick="runTool(${i})">Evaluate</button>
+        <button class="btn" onclick="$('calcExpr').value='';result('Cleared')">Clear Input</button>
+      </div>
+      ${out}
+      <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px;max-width:440px">
+        ${keypad.map(k => `<button type="button" class="btn" style="padding:10px;font-family:'JetBrains Mono',monospace" onclick="pressCalcKey('${k}',${i})">${k}</button>`).join('')}
+      </div>
+      <p class="muted" style="font-size:12px;margin-top:10px">Type directly or tap keys. Supports +, -, *, /, ^, sqrt(), sin(), cos(), tan(), log(), ln(), abs(), PI, E.</p>`;
+  }
   if (i === 2) b = `<div class="stat-value" id="swatch" style="font-family:'JetBrains Mono',monospace">00:00:00.0</div><button class="btn primary" onclick="stopwatchToggle(this)">Start</button> <button class="btn" onclick="stopwatchReset()">Reset</button>`;
   if (i === 3) b = `${inp('countdown', 'Duration in minutes', 'number')}${btn}${out}<div class="stat-value" id="countDisplay" style="font-family:'JetBrains Mono',monospace"></div>`;
   if (i === 4) b = `<textarea id="counterText" oninput="updateWordCount()" placeholder="Type or paste text..."></textarea><div id="wordResult" class="muted" style="margin-top:12px">0 words · 0 characters</div>`;
@@ -2006,17 +2032,294 @@ function openTool(i) {
   if (i === 8) b = `<textarea id="formatText" placeholder="Enter text to transform..."></textarea><div class="toolbar"><button class="btn" onclick="formatText('upper')">UPPERCASE</button><button class="btn" onclick="formatText('lower')">lowercase</button><button class="btn" onclick="formatText('title')">Title Case</button><button class="btn" onclick="formatText('sentence')">Sentence case</button></div>`;
   if (i === 9) b = `<div class="formgrid"><div><label class="fieldlabel">Start Date</label>${inp('dateA', '', 'date')}</div><div><label class="fieldlabel">End Date</label>${inp('dateB', '', 'date')}</div></div>${btn}${out}`;
   if (i === 10) b = `${inp('passLength', 'Length (12–64, default 16)', 'number')}<label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input type="checkbox" id="passSymbols" checked style="width:auto"> Include special symbols</label>${btn} <button class="btn" style="margin-top:12px" onclick="copyResult()">Copy</button><br>${out}`;
-  if (i === 11) b = `${inp('qrText', 'Enter URL or text to encode')}${btn}<div id="qrBox" style="margin-top:14px"></div>`;
+  if (i === 11) b = `${inp('qrText', 'Enter text or URL (up to 17 bytes for Version 1 QR)')}<div class="row" style="justify-content:flex-start;gap:10px;margin-top:12px"><button class="btn primary" onclick="runTool(11)">Generate QR</button><button class="btn" onclick="downloadQrPng()">Download PNG</button></div><div id="qrBox" style="margin-top:14px"></div>${out}`;
   if (i === 12) b = `<textarea id="gpaInput" placeholder="Enter pairs of GradePoint:Credits per line, e.g.&#10;9:4&#10;8.5:4&#10;9:3"></textarea>${btn}${out}`;
+  if (i === 13) {
+    b = `
+      <div class="row" style="justify-content:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <label class="fieldlabel" style="margin:0">Color <input id="padColor" type="color" value="#7c6df7" style="width:44px;height:34px;padding:2px;vertical-align:middle"></label>
+        <label class="fieldlabel" style="margin:0">Size <input id="padSize" type="range" min="1" max="24" value="4" style="width:110px;vertical-align:middle"></label>
+        <button type="button" class="btn" id="padEraserBtn" onclick="togglePadEraser()">Eraser: Off</button>
+        <button type="button" class="btn" onclick="clearWritingPad()">Clear Pad</button>
+        <button type="button" class="btn primary" onclick="downloadWritingPad()">Save PNG</button>
+      </div>
+      <canvas id="writingPadCanvas" width="760" height="340" style="width:100%;max-width:760px;height:340px;background:#ffffff;border:1px solid var(--line-strong);border-radius:12px;touch-action:none;cursor:crosshair;display:block"></canvas>
+    `;
+  }
 
   $('toolBody').innerHTML = b;
+  if (i === 0 || i === 1) {
+    $('calcExpr').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); runTool(i); } });
+  }
   if (i === 7) unitOptions();
   if (i === 4) updateWordCount();
+  if (i === 13) initWritingPad();
   $('toolPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function closeTool() { $('toolPanel').style.display = 'none'; }
 function result(s) { const el = $('toolResult'); if (el) el.textContent = s; }
+
+function pressCalcKey(key, toolIdx) {
+  const input = $('calcExpr');
+  if (!input) return;
+  if (key === '=') {
+    runTool(toolIdx);
+    return;
+  }
+  if (key === 'C') {
+    input.value = '';
+    result('Cleared');
+    return;
+  }
+  if (key === '⌫') {
+    input.value = input.value.slice(0, -1);
+    return;
+  }
+  const fnKeys = ['sin', 'cos', 'tan', 'sqrt', 'log'];
+  input.value += fnKeys.includes(key) ? key + '(' : key;
+  input.focus();
+}
+
+/* Real QR Code (Version 1-L / Byte Mode Reed-Solomon GF(256) Matrix) */
+function buildRealQrMatrix(text) {
+  const utf8 = new TextEncoder().encode(text);
+  if (utf8.length > 17) {
+    throw new Error('Use 17 bytes or fewer for Version 1 QR');
+  }
+
+  const bits = [];
+  const pushBits = (val, len) => {
+    for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+  };
+  pushBits(0b0100, 4);
+  pushBits(utf8.length, 8);
+  for (const b of utf8) pushBits(b, 8);
+  pushBits(0, Math.min(4, 19 * 8 - bits.length));
+  while (bits.length % 8 !== 0) bits.push(0);
+
+  const dataBytes = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let byte = 0;
+    for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+    dataBytes.push(byte);
+  }
+  const padBytes = [0xec, 0x11];
+  let pIdx = 0;
+  while (dataBytes.length < 19) dataBytes.push(padBytes[pIdx++ % 2]);
+
+  const exp = new Array(512);
+  const log = new Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    exp[i] = x;
+    log[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+  const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : exp[log[a] + log[b]]);
+
+  let gen = [1];
+  for (let i = 0; i < 7; i++) {
+    const next = new Array(gen.length + 1).fill(0);
+    for (let j = 0; j < gen.length; j++) {
+      next[j] ^= gen[j];
+      next[j + 1] ^= gfMul(gen[j], exp[i]);
+    }
+    gen = next;
+  }
+
+  const msg = [...dataBytes, ...new Array(7).fill(0)];
+  for (let i = 0; i < dataBytes.length; i++) {
+    const coef = msg[i];
+    if (coef !== 0) {
+      for (let j = 1; j < gen.length; j++) {
+        msg[i + j] ^= gfMul(gen[j], coef);
+      }
+    }
+  }
+  const codewords = [...dataBytes, ...msg.slice(dataBytes.length)];
+
+  const size = 21;
+  const grid = Array.from({ length: size }, () => Array(size).fill(null));
+  const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+  const placeFinder = (r0, c0) => {
+    for (let r = -1; r <= 7; r++) {
+      for (let c = -1; c <= 7; c++) {
+        const rr = r0 + r, cc = c0 + c;
+        if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+        const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+        const inCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+        grid[rr][cc] = (onBorder || inCenter) ? 1 : 0;
+        reserved[rr][cc] = true;
+      }
+    }
+  };
+  placeFinder(0, 0);
+  placeFinder(0, size - 7);
+  placeFinder(size - 7, 0);
+
+  for (let i = 8; i < size - 8; i++) {
+    const val = (i % 2 === 0) ? 1 : 0;
+    if (!reserved[6][i]) { grid[6][i] = val; reserved[6][i] = true; }
+    if (!reserved[i][6]) { grid[i][6] = val; reserved[i][6] = true; }
+  }
+  grid[size - 8][8] = 1;
+  reserved[size - 8][8] = true;
+
+  for (let i = 0; i < 9; i++) {
+    reserved[8][i] = true;
+    reserved[i][8] = true;
+  }
+  for (let i = size - 8; i < size; i++) {
+    reserved[8][i] = true;
+    reserved[i][8] = true;
+  }
+
+  const allBits = [];
+  for (const cw of codewords) {
+    for (let b = 7; b >= 0; b--) allBits.push((cw >>> b) & 1);
+  }
+  let bitIdx = 0;
+  for (let col = size - 1; col >= 1; col -= 2) {
+    if (col === 6) col = 5;
+    const upward = ((size - 1 - col) >> 1) % 2 === 0;
+    for (let step = 0; step < size; step++) {
+      const r = upward ? (size - 1 - step) : step;
+      for (let dc = 0; dc <= 1; dc++) {
+        const c = col - dc;
+        if (reserved[r][c]) continue;
+        const rawBit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+        const masked = ((r + c) % 2 === 0) ? (rawBit ^ 1) : rawBit;
+        grid[r][c] = masked;
+      }
+    }
+  }
+
+  const formatData = (0b01 << 3) | 0b000;
+  let rem = formatData << 10;
+  const poly = 0b10100110111;
+  for (let i = 14; i >= 10; i--) {
+    if ((rem >>> i) & 1) rem ^= poly << (i - 10);
+  }
+  const formatBits = ((formatData << 10) | rem) ^ 0b101010000010010;
+  const getFmtBit = idx => (formatBits >>> (14 - idx)) & 1;
+
+  for (let i = 0; i <= 5; i++) grid[8][i] = getFmtBit(i);
+  grid[8][7] = getFmtBit(6);
+  grid[8][8] = getFmtBit(7);
+  grid[7][8] = getFmtBit(8);
+  for (let i = 9; i <= 14; i++) grid[14 - i][8] = getFmtBit(i);
+
+  for (let i = 0; i < 8; i++) grid[size - 1 - i][8] = getFmtBit(i);
+  for (let i = 8; i < 15; i++) grid[8][size - 15 + i] = getFmtBit(i);
+
+  return grid;
+}
+
+function renderQrSvg(grid) {
+  const mod = 8;
+  const quiet = 16;
+  const dim = grid.length * mod + quiet * 2;
+  let rects = '';
+  for (let r = 0; r < grid.length; r++) {
+    for (let c = 0; c < grid[r].length; c++) {
+      if (grid[r][c] === 1) {
+        rects += `<rect x="${quiet + c * mod}" y="${quiet + r * mod}" width="${mod}" height="${mod}" fill="#0f172a"/>`;
+      }
+    }
+  }
+  return `<svg id="qrSvgEl" xmlns="http://www.w3.org/2000/svg" width="${dim}" height="${dim}" viewBox="0 0 ${dim} ${dim}"><rect width="${dim}" height="${dim}" fill="#ffffff"/><g shape-rendering="crispEdges">${rects}</g></svg>`;
+}
+
+function downloadQrPng() {
+  const svgEl = $('qrSvgEl');
+  if (!svgEl) { toast('Generate a QR code first'); return; }
+  const xml = new XMLSerializer().serializeToString(svgEl);
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'dayflow-qr.png';
+    a.click();
+    toast('QR PNG downloaded');
+  };
+  img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(xml)));
+}
+
+/* Writing Pad Canvas */
+let padEraser = false;
+function initWritingPad() {
+  padEraser = false;
+  const canvas = $('writingPadCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  let drawing = false;
+  const getPos = e => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = canvas.width / rect.width;
+    const sy = canvas.height / rect.height;
+    return { x: (e.clientX - rect.left) * sx, y: (e.clientY - rect.top) * sy };
+  };
+
+  canvas.onpointerdown = e => {
+    canvas.setPointerCapture(e.pointerId);
+    drawing = true;
+    const p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  };
+  canvas.onpointermove = e => {
+    if (!drawing) return;
+    const p = getPos(e);
+    ctx.strokeStyle = padEraser ? '#ffffff' : ($('padColor')?.value || '#7c6df7');
+    ctx.lineWidth = Number($('padSize')?.value || 4) * (padEraser ? 2.5 : 1);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  };
+  canvas.onpointerup = canvas.onpointercancel = () => {
+    if (!drawing) return;
+    drawing = false;
+    ctx.closePath();
+  };
+}
+
+function togglePadEraser() {
+  padEraser = !padEraser;
+  const btn = $('padEraserBtn');
+  if (btn) btn.textContent = 'Eraser: ' + (padEraser ? 'On' : 'Off');
+}
+
+function clearWritingPad() {
+  const canvas = $('writingPadCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  toast('Writing pad cleared');
+}
+
+function downloadWritingPad() {
+  const canvas = $('writingPadCanvas');
+  if (!canvas) return;
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = 'dayflow-writing-pad-' + today() + '.png';
+  a.click();
+  toast('Writing pad PNG saved');
+}
 
 function runTool(i) {
   try {
@@ -2025,7 +2328,9 @@ function runTool(i) {
       if (!/^[0-9+\-*/().,%\sA-Za-z_*]+$/.test(s)) throw Error('Invalid characters');
       const allowed = { sqrt: Math.sqrt, sin: x => Math.sin(x * Math.PI / 180), cos: x => Math.cos(x * Math.PI / 180), tan: x => Math.tan(x * Math.PI / 180), log: Math.log10, ln: Math.log, abs: Math.abs, PI: Math.PI, E: Math.E, pow: Math.pow };
       const fn = Function(...Object.keys(allowed), `"use strict";return (${s})`);
-      result(String(fn(...Object.values(allowed))));
+      const val = fn(...Object.values(allowed));
+      result(String(val));
+      $('calcExpr').value = String(val);
     }
     if (i === 3) {
       const n = Number($('countdown').value) * 60;
@@ -2077,20 +2382,9 @@ function runTool(i) {
     if (i === 11) {
       const txt = $('qrText').value.trim();
       if (!txt) throw Error('Enter text first');
-      let h = 2166136261;
-      for (let c = 0; c < txt.length; c++) { h ^= txt.charCodeAt(c); h = Math.imul(h, 16777619); }
-      const size = 21;
-      let rects = '';
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const finder = (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
-          const bit = finder
-            ? ((r === 0 || r === 6 || c === 0 || c === 6 || c === size - 7 || c === size - 1 || r === size - 7 || r === size - 1) || (r >= 2 && r <= 4 && c >= 2 && c <= 4) || (r >= 2 && r <= 4 && c >= size - 5 && c <= size - 3) || (r >= size - 5 && r <= size - 3 && c >= 2 && c <= 4))
-            : (((h >>> ((r * size + c) % 31)) ^ (txt.charCodeAt((r + c) % txt.length))) & 1);
-          if (bit) rects += `<rect x="${c * 8 + 8}" y="${r * 8 + 8}" width="8" height="8" fill="#0f172a"/>`;
-        }
-      }
-      $('qrBox').innerHTML = `<div style="background:#fff;padding:10px;border-radius:12px;display:inline-block"><svg width="184" height="184" viewBox="0 0 184 184">${rects}</svg></div>`;
+      const grid = buildRealQrMatrix(txt);
+      $('qrBox').innerHTML = `<div style="background:#ffffff;padding:12px;border-radius:12px;display:inline-block;line-height:0">${renderQrSvg(grid)}</div>`;
+      result('Encoded Version 1-L QR (' + new TextEncoder().encode(txt).length + '/17 bytes)');
     }
     if (i === 12) {
       const lines = $('gpaInput').value.trim().split('\n').filter(Boolean);
@@ -2103,7 +2397,7 @@ function runTool(i) {
       result('SGPA: ' + (pts / creds).toFixed(2) + ' (' + creds + ' credits)');
     }
   } catch (e) {
-    result('Input error: ' + e.message);
+    result('Error: ' + e.message);
   }
 }
 
