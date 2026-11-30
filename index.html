@@ -472,7 +472,7 @@ h3 { font: 700 14px 'Manrope', sans-serif; margin: 0 0 6px; }
       <div class="navlabel">INSIGHTS & TOOLS</div>
       <button data-page="utilities"><svg class="ic" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span class="lbl">Utilities</span></button>
       <button data-page="analytics"><svg class="ic" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span class="lbl">Analytics</span></button>
-      <button data-page="settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1-2.83-2.83l.06.06a1.65 1.65 0 0 0 .33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl">Settings</span></button>
+      <button data-page="settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl">Settings</span></button>
     </nav>
 
     <div class="sidebottom">
@@ -2032,7 +2032,7 @@ function openTool(i) {
   if (i === 8) b = `<textarea id="formatText" placeholder="Enter text to transform..."></textarea><div class="toolbar"><button class="btn" onclick="formatText('upper')">UPPERCASE</button><button class="btn" onclick="formatText('lower')">lowercase</button><button class="btn" onclick="formatText('title')">Title Case</button><button class="btn" onclick="formatText('sentence')">Sentence case</button></div>`;
   if (i === 9) b = `<div class="formgrid"><div><label class="fieldlabel">Start Date</label>${inp('dateA', '', 'date')}</div><div><label class="fieldlabel">End Date</label>${inp('dateB', '', 'date')}</div></div>${btn}${out}`;
   if (i === 10) b = `${inp('passLength', 'Length (12–64, default 16)', 'number')}<label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input type="checkbox" id="passSymbols" checked style="width:auto"> Include special symbols</label>${btn} <button class="btn" style="margin-top:12px" onclick="copyResult()">Copy</button><br>${out}`;
-  if (i === 11) b = `${inp('qrText', 'Enter text or URL (up to 17 bytes for Version 1 QR)')}<div class="row" style="justify-content:flex-start;gap:10px;margin-top:12px"><button class="btn primary" onclick="runTool(11)">Generate QR</button><button class="btn" onclick="downloadQrPng()">Download PNG</button></div><div id="qrBox" style="margin-top:14px"></div>${out}`;
+  if (i === 11) b = `${inp('qrText', 'Enter text, URL, or note (supports V1–V10 QR codes)')}<div class="row" style="justify-content:flex-start;gap:10px;margin-top:12px"><button class="btn primary" onclick="runTool(11)">Generate QR</button><button class="btn" onclick="downloadQrPng()">Download PNG</button></div><div id="qrBox" style="margin-top:14px"></div>${out}`;
   if (i === 12) b = `<textarea id="gpaInput" placeholder="Enter pairs of GradePoint:Credits per line, e.g.&#10;9:4&#10;8.5:4&#10;9:3"></textarea>${btn}${out}`;
   if (i === 13) {
     b = `
@@ -2081,33 +2081,21 @@ function pressCalcKey(key, toolIdx) {
   input.focus();
 }
 
-/* Real QR Code (Version 1-L / Byte Mode Reed-Solomon GF(256) Matrix) */
-function buildRealQrMatrix(text) {
-  const utf8 = new TextEncoder().encode(text);
-  if (utf8.length > 17) {
-    throw new Error('Use 17 bytes or fewer for Version 1 QR');
-  }
+/* Multi-Version QR Code Generator (Versions 1–10, Level L, Byte Mode) */
+const QR_SPECS = {
+  1:  { dataBytes: 19,  ecBytes: 7,  align: [] },
+  2:  { dataBytes: 34,  ecBytes: 10, align: [6, 18] },
+  3:  { dataBytes: 55,  ecBytes: 15, align: [6, 22] },
+  4:  { dataBytes: 80,  ecBytes: 20, align: [6, 26] },
+  5:  { dataBytes: 108, ecBytes: 26, align: [6, 30] },
+  6:  { dataBytes: 136, ecBytes: 18, align: [6, 34] },
+  7:  { dataBytes: 156, ecBytes: 20, align: [6, 22, 38] },
+  8:  { dataBytes: 194, ecBytes: 24, align: [6, 24, 42] },
+  9:  { dataBytes: 232, ecBytes: 30, align: [6, 26, 46] },
+  10: { dataBytes: 274, ecBytes: 18, align: [6, 28, 50] }
+};
 
-  const bits = [];
-  const pushBits = (val, len) => {
-    for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
-  };
-  pushBits(0b0100, 4);
-  pushBits(utf8.length, 8);
-  for (const b of utf8) pushBits(b, 8);
-  pushBits(0, Math.min(4, 19 * 8 - bits.length));
-  while (bits.length % 8 !== 0) bits.push(0);
-
-  const dataBytes = [];
-  for (let i = 0; i < bits.length; i += 8) {
-    let byte = 0;
-    for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
-    dataBytes.push(byte);
-  }
-  const padBytes = [0xec, 0x11];
-  let pIdx = 0;
-  while (dataBytes.length < 19) dataBytes.push(padBytes[pIdx++ % 2]);
-
+function gf256Tables() {
   const exp = new Array(512);
   const log = new Array(256);
   let x = 1;
@@ -2118,30 +2106,97 @@ function buildRealQrMatrix(text) {
     if (x & 0x100) x ^= 0x11d;
   }
   for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
-  const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : exp[log[a] + log[b]]);
+  const mul = (a, b) => (a === 0 || b === 0 ? 0 : exp[log[a] + log[b]]);
+  return { exp, mul };
+}
 
+function rsEncodeBlock(blockBytes, ecLen, gf) {
   let gen = [1];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < ecLen; i++) {
     const next = new Array(gen.length + 1).fill(0);
     for (let j = 0; j < gen.length; j++) {
       next[j] ^= gen[j];
-      next[j + 1] ^= gfMul(gen[j], exp[i]);
+      next[j + 1] ^= gf.mul(gen[j], gf.exp[i]);
     }
     gen = next;
   }
-
-  const msg = [...dataBytes, ...new Array(7).fill(0)];
-  for (let i = 0; i < dataBytes.length; i++) {
+  const msg = [...blockBytes, ...new Array(ecLen).fill(0)];
+  for (let i = 0; i < blockBytes.length; i++) {
     const coef = msg[i];
     if (coef !== 0) {
       for (let j = 1; j < gen.length; j++) {
-        msg[i + j] ^= gfMul(gen[j], coef);
+        msg[i + j] ^= gf.mul(gen[j], coef);
       }
     }
   }
-  const codewords = [...dataBytes, ...msg.slice(dataBytes.length)];
+  return msg.slice(blockBytes.length);
+}
 
-  const size = 21;
+function buildRealQrMatrix(text) {
+  const utf8 = new TextEncoder().encode(text);
+  let version = 0;
+  for (let v = 1; v <= 10; v++) {
+    const countBits = v <= 9 ? 8 : 16;
+    const maxPayloadBytes = Math.floor((QR_SPECS[v].dataBytes * 8 - 4 - countBits) / 8);
+    if (utf8.length <= maxPayloadBytes) {
+      version = v;
+      break;
+    }
+  }
+  if (!version) {
+    throw new Error('Input too long for V1–V10 QR (' + utf8.length + ' bytes)');
+  }
+
+  const spec = QR_SPECS[version];
+  const countBits = version <= 9 ? 8 : 16;
+  const bits = [];
+  const pushBits = (val, len) => {
+    for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+  };
+  pushBits(0b0100, 4);
+  pushBits(utf8.length, countBits);
+  for (const b of utf8) pushBits(b, 8);
+  pushBits(0, Math.min(4, spec.dataBytes * 8 - bits.length));
+  while (bits.length % 8 !== 0) bits.push(0);
+
+  const dataBytes = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let byte = 0;
+    for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+    dataBytes.push(byte);
+  }
+  const padBytes = [0xec, 0x11];
+  let pIdx = 0;
+  while (dataBytes.length < spec.dataBytes) dataBytes.push(padBytes[pIdx++ % 2]);
+
+  const gf = gf256Tables();
+  const numBlocks = version === 6 ? 2 : (version === 7 ? 4 : (version === 8 || version === 9 ? 5 : (version === 10 ? 4 : 1)));
+  const blocks = [];
+  const ecBlocks = [];
+  let offset = 0;
+  for (let b = 0; b < numBlocks; b++) {
+    const remBlocks = numBlocks - b;
+    const len = Math.floor((spec.dataBytes - offset) / remBlocks);
+    const blk = dataBytes.slice(offset, offset + len);
+    offset += len;
+    blocks.push(blk);
+    ecBlocks.push(rsEncodeBlock(blk, spec.ecBytes, gf));
+  }
+
+  const interleaved = [];
+  const maxDataLen = Math.max(...blocks.map(b => b.length));
+  for (let i = 0; i < maxDataLen; i++) {
+    for (const blk of blocks) {
+      if (i < blk.length) interleaved.push(blk[i]);
+    }
+  }
+  for (let i = 0; i < spec.ecBytes; i++) {
+    for (const ecb of ecBlocks) {
+      interleaved.push(ecb[i]);
+    }
+  }
+
+  const size = 17 + version * 4;
   const grid = Array.from({ length: size }, () => Array(size).fill(null));
   const reserved = Array.from({ length: size }, () => Array(size).fill(false));
 
@@ -2161,6 +2216,28 @@ function buildRealQrMatrix(text) {
   placeFinder(0, size - 7);
   placeFinder(size - 7, 0);
 
+  const placeAlignment = (r0, c0) => {
+    for (let r = -2; r <= 2; r++) {
+      for (let c = -2; c <= 2; c++) {
+        const rr = r0 + r, cc = c0 + c;
+        if (reserved[rr][cc]) return;
+      }
+    }
+    for (let r = -2; r <= 2; r++) {
+      for (let c = -2; c <= 2; c++) {
+        const rr = r0 + r, cc = c0 + c;
+        const dist = Math.max(Math.abs(r), Math.abs(c));
+        grid[rr][cc] = (dist === 2 || dist === 0) ? 1 : 0;
+        reserved[rr][cc] = true;
+      }
+    }
+  };
+  for (const r of spec.align) {
+    for (const c of spec.align) {
+      placeAlignment(r, c);
+    }
+  }
+
   for (let i = 8; i < size - 8; i++) {
     const val = (i % 2 === 0) ? 1 : 0;
     if (!reserved[6][i]) { grid[6][i] = val; reserved[6][i] = true; }
@@ -2178,8 +2255,17 @@ function buildRealQrMatrix(text) {
     reserved[i][8] = true;
   }
 
+  if (version >= 7) {
+    for (let i = 0; i < 6; i++) {
+      for (let j = 0; j < 3; j++) {
+        reserved[i][size - 11 + j] = true;
+        reserved[size - 11 + j][i] = true;
+      }
+    }
+  }
+
   const allBits = [];
-  for (const cw of codewords) {
+  for (const cw of interleaved) {
     for (let b = 7; b >= 0; b--) allBits.push((cw >>> b) & 1);
   }
   let bitIdx = 0;
@@ -2216,11 +2302,27 @@ function buildRealQrMatrix(text) {
   for (let i = 0; i < 8; i++) grid[size - 1 - i][8] = getFmtBit(i);
   for (let i = 8; i < 15; i++) grid[8][size - 15 + i] = getFmtBit(i);
 
-  return grid;
+  if (version >= 7) {
+    let vRem = version << 12;
+    const vPoly = 0x1f25;
+    for (let i = 17; i >= 12; i--) {
+      if ((vRem >>> i) & 1) vRem ^= vPoly << (i - 12);
+    }
+    const verBits = (version << 12) | vRem;
+    for (let i = 0; i < 18; i++) {
+      const bit = (verBits >>> i) & 1;
+      const r = Math.floor(i / 3);
+      const c = size - 11 + (i % 3);
+      grid[r][c] = bit;
+      grid[c][r] = bit;
+    }
+  }
+
+  return { grid, version };
 }
 
 function renderQrSvg(grid) {
-  const mod = 8;
+  const mod = grid.length > 37 ? 5 : (grid.length > 25 ? 6 : 8);
   const quiet = 16;
   const dim = grid.length * mod + quiet * 2;
   let rects = '';
@@ -2382,9 +2484,9 @@ function runTool(i) {
     if (i === 11) {
       const txt = $('qrText').value.trim();
       if (!txt) throw Error('Enter text first');
-      const grid = buildRealQrMatrix(txt);
+      const { grid, version } = buildRealQrMatrix(txt);
       $('qrBox').innerHTML = `<div style="background:#ffffff;padding:12px;border-radius:12px;display:inline-block;line-height:0">${renderQrSvg(grid)}</div>`;
-      result('Encoded Version 1-L QR (' + new TextEncoder().encode(txt).length + '/17 bytes)');
+      result('Encoded Version ' + version + '-L QR (' + new TextEncoder().encode(txt).length + ' bytes)');
     }
     if (i === 12) {
       const lines = $('gpaInput').value.trim().split('\n').filter(Boolean);
